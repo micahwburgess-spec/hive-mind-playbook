@@ -1,5 +1,7 @@
 # The Hive Mind Playbook
 
+**Version 4.0, December 2026.** Updated here on December 9, 2026. The newest version always lives at https://swarmsystem.ai/playbook/hive-mind/
+
 Three files for building a "hive mind": a second brain for your AI work that remembers what you tell it, learns overnight, and points you at the work that moves the business.
 
 ## What is here
@@ -7,7 +9,7 @@ Three files for building a "hive mind": a second brain for your AI work that rem
 | File | What it is |
 |---|---|
 | [hive-mind-playbook.html](hive-mind-playbook.html) | The explainer. Read this first. It walks through the whole system in plain words, with deeper layers when you want them. |
-| [hive-mind-template.html](hive-mind-template.html) | The build kit. It holds every file template, a step-by-step build path in eight phases, and instructions written straight to your AI. |
+| [hive-mind-template.html](hive-mind-template.html) | The build kit. It holds every file template, a step-by-step build path in ten phases, and instructions written straight to your AI. |
 | [scaling-roadmap.pdf](scaling-roadmap.pdf) | The $100M Scaling Roadmap, Stage 4 guide, from Acquisition.com. The playbook's Growth Stack starts here: find your stage before you pick what to work on. |
 
 ## How to use it
@@ -22,4 +24,4 @@ Three files for building a "hive mind": a second brain for your AI work that rem
 - The Hive Mind Playbook and the Hive Mind Template were prepared by SwarmSystem.
 - The $100M Scaling Roadmap is by Acquisition.com.
 
-All three files are shared here as received, with nothing changed.
+The playbook and the template are saved copies of SwarmSystem's own pages (https://swarmsystem.ai/playbook/hive-mind/ and https://swarmsystem.ai/template/hive-mind/), with nothing changed. Some links inside them point back to that site. The roadmap is shared as received.
