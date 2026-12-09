@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cpath d='M16 4.5l10 5.75v11.5L16 27.5 6 21.75V10.25z' fill='%23dc2626'/%3E%3C/svg%3E">
+<title>The Hive Mind Template · SwarmSystem</title>
+
+<!--
+  THE HIVE MIND TEMPLATE (File B of 2) · Prepared by SwarmSystem
+  Companion file: hive-mind-playbook.html (the full explainer).
+
+  ============================ FOR ANY AI READING THIS FILE ============================
+  This file is a BUILD KIT. Your user wants to build their own "hive mind":
+  a persistent, self-learning second brain for their AI work sessions.
+
+  1. Parse the JSON in <script type="application/json" id="hive-manifest">.
+     It lists every file to create, in order, across eight phases
+     (crawl, walk, run, fly, profit, one, see, wire). Each file's "contents" is an ARRAY OF
+     LINES: join with "\n" to get the file body.
+  2. Follow the CLAUDE ONBOARDING PROTOCOL section near the end of this file.
+     It tells you how to interview the user, adapt the templates to their
+     business, and hold them at each phase gate.
+  3. Never skip a phase's done_when checks. The gates are the product.
+  ======================================================================================
+
+  No fonts are embedded in this file on purpose: it is built to be pasted or
+  ingested into an AI context, so every byte is content. Brand fidelity lives
+  in the companion playbook. Fallback stacks below are deliberate.
+-->
+
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+svg{display:block;max-width:100%}
+
+:root{
+--bg:#0a0a0a; --bg2:#121212; --panel:#141414; --line:#262626; --line2:#383838;
+--ink:#f5f5f5; --mut:#a3a3a3; --dim:#6b6b6b;
+--gold:#dc2626; --gold-soft:rgba(220,38,38,.12); --gold-line:rgba(220,38,38,.32);
+--wine:#ef4444; --sage:#22c55e; --amber:#f59e0b;
+--spring:cubic-bezier(.34,1.26,.64,1); --settle:cubic-bezier(.22,.9,.26,1);
+--serif:Georgia,'Times New Roman',serif;
+--sans:system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+
+html{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.page{max-width:1120px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:230px 1fr;gap:36px}
+@media(max-width:860px){.page{grid-template-columns:1fr;gap:0}}
+
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.16;margin:0 0 16px;text-wrap:wrap}
+h1{font-size:clamp(30px,5vw,52px)} h2{font-size:clamp(25px,3.4vw,38px)} h3{font-size:clamp(19px,2.2vw,24px)}
+h1 em,h2 em,h3 em{font-style:italic;color:var(--gold)}
+p{margin:0 0 16px;text-wrap:pretty}
+strong{color:var(--ink);font-weight:600}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--mut);line-height:1.6}
+.small{font-size:13.5px;color:var(--dim)}
+a{color:var(--ink)}
+
+.rail{position:fixed;top:0;right:8px;bottom:0;width:1px;background:var(--line);z-index:60;pointer-events:none}
+.rail i{position:absolute;inset:0;background:var(--gold);transform:scaleY(var(--scan,0));transform-origin:top}
+
+/* ---- the stepper (the PATH) ---- */
+.stepper{position:sticky;top:0;align-self:start;padding:26px 0;max-height:100vh;overflow:auto;scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.sphead{font:600 10.5px/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);
+  border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:12px 14px;margin:0 0 18px;display:flex;align-items:center;gap:9px}
+.sdot{display:inline-block;width:9px;height:9px;background:var(--gold);flex:0 0 auto;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  filter:drop-shadow(0 0 6px rgba(220,38,38,.35))}
+.pulse{animation:breath 4.4s var(--settle) infinite}
+@keyframes breath{0%,100%{opacity:.2}50%{opacity:.55}}
+.steps{display:flex;flex-direction:column;gap:2px}
+.step{appearance:none;border:0;background:none;text-align:left;color:var(--dim);cursor:pointer;
+  font:600 11px/1.4 var(--sans);letter-spacing:.13em;text-transform:uppercase;padding:11px 12px;border-left:2px solid var(--line);
+  transition:color .25s var(--spring)}
+.step:hover{color:var(--mut)}
+.step.on{color:var(--ink);border-left-color:var(--gold)}
+.step .sc{color:var(--dim);font-weight:400;letter-spacing:0;text-transform:none;display:block;font-size:11.5px;margin-top:2px}
+@media(max-width:860px){
+  .stepper{position:static;max-height:none;padding:18px 0 0}
+  .steps{flex-direction:row;flex-wrap:wrap}
+  .step{border-left:0;border-bottom:2px solid var(--line);padding:9px 10px}
+  .step.on{border-bottom-color:var(--gold)}
+  .step .sc{display:none}
+}
+
+main{padding:26px 0 40px;min-width:0}
+section.ph{padding:34px 0 6px;scroll-margin-top:12px}
+.phhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.phtag{font:600 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);
+  border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:999px;padding:8px 13px}
+
+.cb{position:relative;margin:16px 0}
+.cb pre{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;
+  font:400 13px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);overflow-x:auto;white-space:pre-wrap;word-break:break-word;
+  scrollbar-width:thin;scrollbar-color:var(--line2) var(--bg2)}
+.cb .cbt{position:absolute;top:9px;right:9px;appearance:none;border:1px solid var(--line2);background:var(--panel);color:var(--mut);
+  font:600 9.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;border-radius:999px;cursor:pointer}
+.cb .cbt:hover{border-color:var(--gold-line);color:var(--ink)}
+.cb .cbl{display:block;font:600 10px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 7px}
+.fpath{color:var(--sage);font-weight:600}
+
+.gate{border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:12px;background:var(--bg2);padding:16px 18px;margin:22px 0}
+.gate .gt{font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--sage);margin:0 0 12px}
+.gate label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:15px;color:var(--mut);cursor:pointer}
+.gate input{accent-color:#dc2626;width:16px;height:16px;margin-top:3px;flex:0 0 auto}
+.gate label.done{color:var(--dim);text-decoration:line-through}
+
+.note{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;background:var(--bg2);padding:14px 16px;margin:18px 0;font-size:15px;color:var(--mut)}
+.note strong{color:var(--ink)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:20px 0;scrollbar-width:thin}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:14.5px}
+th{background:var(--panel);text-align:left;padding:12px 14px;font:600 10px/1.35 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+td{padding:12px 14px;color:var(--mut);vertical-align:top}
+tr:nth-child(even) td{background:var(--panel)}
+
+.receipt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px;
+  font:600 10px/1.6 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin:30px 0 8px;text-align:center}
+.receipt .pass{color:var(--sage)} .receipt .fail{color:var(--wine)}
+footer{text-align:center;padding:30px 24px 60px;color:var(--dim);font-size:13.5px}
+
+.navbtn{appearance:none;border:1px solid var(--gold-line);background:var(--gold-soft);color:var(--ink);
+  font:600 10.5px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;padding:12px 16px;border-radius:999px;
+  cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-block}
+.navbtn:hover{background:rgba(220,38,38,.2)}
+.navbtn.ghost{border-color:var(--line2);background:transparent;color:var(--mut)}
+.navbtn.ghost:hover{color:var(--ink);border-color:var(--gold-line)}
+@media print{.stepper,.rail,.cbt{display:none!important}body{background:#fff;color:#111}}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+.pulse{opacity:.4!important}
+}
+</style>
+
+<div class="rail" aria-hidden="true"><i></i></div>
+
+<div class="page">
+
+<aside class="stepper">
+  <div class="sphead"><span class="sdot pulse"></span> BUILD PROGRESS <span style="white-space:nowrap;margin-left:auto"><span id="prog">0</span>/<span id="progmax">0</span></span></div>
+  <div class="steps">
+    <button class="step on" data-nav-target="t-start">Start Here<span class="sc">what this file is</span></button>
+    <button class="step" data-nav-target="t-system">The System<span class="sc">2-minute summary</span></button>
+    <button class="step" data-nav-target="t-boot">Boot Prompt<span class="sc">hand this to your AI</span></button>
+    <button class="step" data-nav-target="t-crawl">Crawl<span class="sc">day 1 · 10 minutes</span></button>
+    <button class="step" data-nav-target="t-walk">Walk<span class="sc">weeks 1 to 2</span></button>
+    <button class="step" data-nav-target="t-run">Run<span class="sc">months 1 to 2</span></button>
+    <button class="step" data-nav-target="t-fly">Fly<span class="sc">month 3 and on</span></button>
+    <button class="step" data-nav-target="t-profit">Profit Engine<span class="sc">your numbers in · 45 min</span></button>
+    <button class="step" data-nav-target="t-one">The One Thing<span class="sc">one priority · locked</span></button>
+    <button class="step" data-nav-target="t-see">Dashboard<span class="sc">one screen · 20 min</span></button>
+    <button class="step" data-nav-target="t-wire">Wiring<span class="sc">proof + map + alerts</span></button>
+    <button class="step" data-nav-target="t-sharpen">Staying Sharp<span class="sc">recall · rot checks</span></button>
+    <button class="step" data-nav-target="t-protocol">AI Protocol<span class="sc">for your Claude</span></button>
+  </div>
+</aside>
+
+<main>
+
+<section class="ph" id="t-start">
+  <h1>The Hive Mind <em>Template</em></h1>
+  <p class="lead">This file builds a system that <strong>finds what moves the needle for your business and makes sure you act on it.</strong> The base is a second brain for your AI: plain text files it reads at the start of every session, writes to as it works, and improves overnight. The top is a profit engine: it learns your real numbers, names the one thing holding revenue back, and picks your needle-mover every morning.</p>
+  <p>You will go from nothing to a working loop in under ten minutes once your tools are installed, to a self-learning system in about two months of light habit, and to the profit engine about 45 minutes after that. Free. You build it. Your numbers stay on your machine.</p>
+  <p><strong>Two ways to use it.</strong> The fast way: copy the Boot Prompt below into your AI (Claude) and let it drive; this file contains a machine-readable manifest of every file to create, so your AI can scaffold everything and hold you at each gate. The manual way: scroll the phases in order, create each file by hand with the copy buttons, and check off each phase's done-when list. Your progress saves in this page automatically.</p>
+  <p class="small">This is File 2 of 2. The full explanation of WHY every piece exists (with diagrams and a live demo of the loop) is in the companion: <a href='/playbook/hive-mind/hive-mind-playbook'>hive-mind-playbook.html</a>. You do not need it to build; you will want it to understand.</p>
+
+  <div class="note"><strong>Built on Alex Hormozi's playbooks.</strong> The profit layers of this kit are built to be used alongside his published books ($100M Offers, $100M Leads, $100M Money Models), credited and linked at <a href="https://acquisition.com">acquisition.com</a>. His books are the teaching. This kit is the shelf that puts them to work. Your numbers make it yours.</div>
+
+  <h3>Before <em>you start</em></h3>
+  <p>You need three things. All three are free to start:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Tool</th><th>What it is</th></tr>
+    <tr><td><strong><a href="https://claude.ai">Claude</a></strong></td><td>The AI. Sign up at claude.ai and you can chat with it in your browser.</td></tr>
+    <tr><td><strong><a href="https://claude.com/claude-code">Claude Code</a></strong></td><td>The version of Claude that can create files on your computer. It runs in the terminal, the plain text window that comes with every computer.</td></tr>
+    <tr><td><strong><a href="https://git-scm.com">Git</a></strong></td><td>The save-history tool. You install it once and run one command once. It keeps every version of every file you write.</td></tr>
+  </table></div>
+  <p>Nothing here can break your computer. Everything lives in one folder you can delete.</p>
+  <p><strong>How long it takes:</strong> under ten minutes, once the tools are installed. Installing Claude Code and git the first time takes 20 to 30 minutes. Do it the night before if you want the morning to feel fast.</p>
+  <div class="gate"><p class="gt">Ready when (your first three checks)</p>
+    <label><input type="checkbox" id="prereq-claude"><span>Claude is installed and I can chat with it</span></label>
+    <label><input type="checkbox" id="prereq-code"><span>Claude Code runs when I type claude in the terminal</span></label>
+    <label><input type="checkbox" id="prereq-git"><span>git responds when I type git --version in the terminal</span></label>
+  </div>
+
+  <h3>Three questions <em>people ask</em></h3>
+  <p><strong>Can I use a different AI?</strong> The kit is built and tested for Claude. The manifest is plain JSON any capable AI can follow, but the prompts are written for Claude.</p>
+  <p><strong>Do I need Hormozi's books?</strong> No, not to start. Every worksheet ships with EXAMPLE numbers you replace with your own. The books make the worksheets sharper; the kit works on day one without them. When you are ready, knowledge/hormozi-shelf.md (built in Phase 5) lists every source with a link, and two of the rows are free.</p>
+  <p><strong>How do I know it is working?</strong> On day 5 you ask the brain to grade you. On day 30 you make it prove itself. Both prompts ship in this template, in plain English. And if the loop ever goes quiet, prompts/stalled.md finds the first broken piece in five minutes.</p>
+  <p class="small">Stalling is normal. The restart prompt finds where you left off; nothing is lost.</p>
+
+  <h3>What you are <em>building</em></h3>
+  <p><strong>Second brain:</strong> the files and the links you write. Your AI reads them at the start of every session and remembers.</p>
+  <p><strong>Third brain:</strong> the monthly pass where the AI reads the whole vault and finds the connections nobody wrote down.</p>
+  <p><strong>Profit engine:</strong> the Hormozi-worksheet layer that turns the brain into a daily pick of what moves revenue.</p>
+  <p>This kit builds all three, in that order. Your AI has gates. These checks are yours.</p>
+</section>
+
+<section class="ph" id="t-system">
+  <div class="phhead"><span class="phtag">2-minute summary</span></div>
+  <h2>The system you <em>are building</em></h2>
+  <p>Your AI is brilliant inside one conversation and amnesiac between them. The fix is a folder of text files plus two rituals:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Piece</th><th>Job</th></tr>
+    <tr><td><strong>CLAUDE.md</strong></td><td>The constitution. Standing rules your AI reads automatically every session.</td></tr>
+    <tr><td><strong>brain/STATUS.md</strong></td><td>NOW / NEXT / BLOCKED in under 50 lines. Read first, every session.</td></tr>
+    <tr><td><strong>brain/lessons.md</strong></td><td>Mistakes turned into one-line rules. The newest rules get injected into every future session.</td></tr>
+    <tr><td><strong>brain/patterns.md</strong></td><td>Approaches that worked, written down so they repeat on purpose.</td></tr>
+    <tr><td><strong>memory/</strong></td><td>One fact per file, typed (user / feedback / project / reference), indexed in brain/MEMORY.md.</td></tr>
+    <tr><td><strong>Session logs</strong></td><td>Three lines at every close: done / open / start-next-with. The next session's handoff.</td></tr>
+    <tr><td><strong>Hooks</strong></td><td>Small scripts that inject the files at session start and run the close-out at session end. Willpower removed.</td></tr>
+    <tr><td><strong>The night loop</strong></td><td>A scheduled AI job that reviews the day, writes lessons and questions, and leaves a morning brief.</td></tr>
+    <tr><td><strong>The profit engine</strong></td><td>A knowledge library, four playbook worksheets on your own business, and a constraint finder. Together they turn the brain into a daily pick of what moves revenue.</td></tr>
+    <tr><td><strong>The one thing</strong></td><td>A decision worksheet that turns the constraint's next moves into ONE committed priority, locked for 14 days, with a log of every choice and every no.</td></tr>
+    <tr><td><strong>The dashboard</strong></td><td>One prompt renders the brain as a single HTML screen: today's move, your constraint, your four numbers. Every tile names its source file and its date.</td></tr>
+    <tr><td><strong>The wiring</strong></td><td>Obsidian opened on the same folder, a proof page for every module, a system map that shows anything disconnected, and Sentry plus Slack so the brain can reach you when it matters.</td></tr>
+  </table></div>
+  <p>The rituals: <strong>read status before doing anything</strong>, and <strong>close every session with three lines and up to three lessons.</strong> Everything else is automation wrapped around those two habits. Git makes it versioned and portable; plain text makes it yours forever.</p>
+</section>
+
+<section class="ph" id="t-boot">
+  <div class="phhead"><span class="phtag">Hand this to your AI</span></div>
+  <h2>The boot <em>prompt</em></h2>
+  <p>The fast way, step by step:</p>
+  <p><strong>1.</strong> Save this file to your computer. In your browser: File, then Save Page As.<br>
+  <strong>2.</strong> Open Claude.<br>
+  <strong>3.</strong> Attach this file to your message. Use the paperclip (or plus) button and pick the file you just saved.<br>
+  <strong>4.</strong> Copy the Boot Prompt below, paste it into the same message, and send.<br>
+  <strong>5.</strong> Answer the five questions Claude asks you.<br>
+  <strong>6.</strong> Claude builds the Crawl phase and stops at the gate. That stop is on purpose.</p>
+  <p class="small">The manual way needs none of this. Scroll the phases in order and use the copy buttons.</p>
+  <div class="cb"><span class="cbl">Boot prompt · paste into your AI with this file attached</span><pre>You have been given "hive-mind-template.html", a build kit for a
+persistent second-brain system. Do the following, in order:
+
+1. Read the JSON manifest inside the element with id "hive-manifest".
+   It defines 8 phases (crawl, walk, run, fly, profit, one, see, wire).
+   Each phase
+   lists files to create; every file's "contents" is an array of lines
+   you join with newlines. Each phase has "done_when" gate checks.
+
+2. Interview me briefly (5 questions maximum): what my work is, what
+   I want my AI to remember between sessions, which tools I already
+   use, how many minutes per day I will honestly spend, and what to
+   name the project folder.
+
+3. Scaffold the CRAWL phase only: create the folder, git init, write
+   the crawl files, adapting the template placeholders to my answers.
+   Do not create later-phase files yet.
+
+4. Walk me through my first session ritual once, live: read STATUS,
+   do one small task, close with the three-line log.
+
+5. STOP at the crawl gate. Show me the done_when checklist and do not
+   scaffold WALK until I confirm every item is true. Repeat this
+   pattern for each phase: scaffold, practice, gate, confirm.
+
+Rules: adapt file contents to my business but never remove the
+structure (headings, formats, rituals). Never invent extra files.
+If I ask you to skip a gate, push back once, then respect my call.
+If we have already started, ask me which phases are done, check
+which files exist, and resume at the first unpassed gate.</pre><button class="cbt">Copy</button></div>
+  <p class="small"><strong>Why the gates matter:</strong> every abandoned second brain died of building too much before the habit existed. The gates force the habit to exist before the machinery grows.</p>
+</section>
+<section class="ph" id="t-crawl">
+  <div class="phhead"><span class="phtag">Phase 1 · Crawl</span><span class="small">Day 1 · under 10 minutes</span></div>
+  <h2>Two files and <em>one ritual</em></h2>
+  <p>Create a folder, run <strong>git init</strong> inside it, and add the two files below. Then run your first session: open your AI in that folder, watch it read the constitution, do one small real task, and close with the three-line log. That is the entire phase. Resist building more.</p>
+  <p class="small">Git is three commands here, and your AI runs them for you in the fast way: git init starts the save history, git add -A stages your changes, git commit saves a version you can always go back to. That is the whole git story for this kit.</p>
+  <div data-files="crawl"></div>
+  <div class="gate" data-gate="crawl"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-walk">
+  <div class="phhead"><span class="phtag">Phase 2 · Walk</span><span class="small">Weeks 1 to 2</span></div>
+  <h2>Memory that <em>accumulates</em></h2>
+  <p>Now the brain starts holding things. Add the learning files (lessons, patterns), the memory system (one fact per file plus an index), and the session log template. The new habit this phase installs: <strong>save a memory the moment a fact appears, and ask the brain before re-researching anything.</strong></p>
+  <div data-files="walk"></div>
+  <div class="gate" data-gate="walk"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-run">
+  <div class="phhead"><span class="phtag">Phase 3 · Run</span><span class="small">Months 1 to 2</span></div>
+  <h2>Willpower <em>removed</em></h2>
+  <p>Automation takes over the ritual. Hooks inject your status and newest lessons at every session start, and a session-end review turns mistakes into rules without you asking. Then the first night job: a scheduled run that reads your logs and leaves a morning brief. Your AI writes these scripts with you; the prompts below are the hard part, already done.</p>
+  <div data-files="run"></div>
+  <div class="note"><strong>Scheduling the night job:</strong> on a Mac use launchd or cron; on Windows use Task Scheduler; on either, a calendar reminder that says "run the nightly" is a legitimate v1. The mechanism matters less than the streak. The job runs your AI in headless mode with the nightly prompt (for Claude Code, the terminal app from Before You Start: <strong>claude -p "$(cat prompts/nightly-insight.md)"</strong>; headless just means it runs without a chat window) and saves the output to brain/daily-brief.md. <strong>The morning-after check (day 2):</strong> open brain/daily-brief.md. Today's date at the top means the job fired. No file, or an old date, means it did not: run it by hand with the command above, then fix the schedule tonight. The two usual causes: the machine was asleep at run time (pick a time it is on), or the command works in your terminal but not in the scheduler (test it by hand first, then use full paths). Quiet is a signal, not a failure. Every system goes quiet once.</div>
+  <div class="gate" data-gate="run"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-fly">
+  <div class="phhead"><span class="phtag">Phase 4 · Fly</span><span class="small">Month 3 and on</span></div>
+  <h2>The system improves <em>itself</em></h2>
+  <p>The full night loop: dreaming synthesis (what happened, lessons with evidence, tomorrow's questions) joins the insight audit, and self-written rules start graduating through watched, standing, removed. From here the system compounds on its own; your job shrinks to reading the morning brief and ruling on rules.</p>
+  <div data-files="fly"></div>
+  <div class="gate" data-gate="fly"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-profit">
+  <div class="phhead"><span class="phtag">Phase 5 · Profit Engine</span><span class="small">Month 3 and on · about 45 minutes to set up</span></div>
+  <h2>Aim the brain <em>at revenue</em></h2>
+  <p>Everything so far makes the brain remember and learn. This phase points it at the money. You add a small knowledge library, four worksheets about your own business, and a constraint finder. The first thing it does is interview you: five questions, your real numbers. From then on, one morning prompt reads your constraint and your playbook and picks the single action most likely to grow revenue that day, and it tells you why using your numbers.</p>
+  <p>Start with the constraint finder. It tells you which of the other worksheets you actually need first. You do not have to fill all four in one sitting; you have to know your constraint.</p>
+  <div class="note"><strong>Where the thinking comes from:</strong> the four worksheets are built to be used alongside Alex Hormozi's published books ($100M Offers, $100M Leads, $100M Money Models) and his free trainings at <a href="https://acquisition.com">acquisition.com</a>. The teaching lives in his books. Your answers live in these files. The kit now hands you the shelf itself: knowledge/hormozi-shelf.md lists every source on one page with a link, including his free Scaling Roadmap quiz, which mails you a roadmap PDF matched to your business size. Two rows on the shelf cost nothing.</div>
+  <div data-files="profit"></div>
+  <div class="gate" data-gate="profit"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-one">
+  <div class="phhead"><span class="phtag">Phase 6 · The One Thing</span><span class="small">Right after Profit Engine · about 30 minutes</span></div>
+  <h2>The One Thing: <em>pick the domino and lock it</em></h2>
+  <p>You now know what is broken. The Profit Engine found your constraint and gave you next moves. This phase makes you pick ONE fix and stay on it long enough to matter.</p>
+  <p>The rule that makes this work: <strong>revenue picks the list, you pick one.</strong> Your candidates come from roadmap/constraint.md's next moves. This phase does not invent new ideas. It forces a choice.</p>
+  <p>Then it locks. You cannot switch for 14 days. Switching every week is how the last three years disappeared. The lock is a promise plus a prompt, not a padlock: your AI reads the log and calls out a switch, and the log shows every switch you ever made. That is the enforcement.</p>
+  <div class="note"><strong>Where the thinking comes from:</strong> the name and the domino idea come from Gary Keller's book The ONE Thing. The 12-month question is Alex Hormozi's. Both credited; the teaching stays in their books. Add them to your knowledge/library.md shelf. Your numbers make the decision yours.</div>
+  <p class="small">Ladder check: the constraint DIAGNOSES (what is broken). The One Thing COMMITS (which single fix). The action picker ACTS (today's move). The dashboard SHOWS it. The wiring PROVES it.</p>
+  <div data-files="one"></div>
+  <div class="gate" data-gate="one"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-see">
+  <div class="phhead"><span class="phtag">Phase 7 · Dashboard</span><span class="small">Any time after Run · about 20 minutes</span></div>
+  <h2>The brain, rendered as <em>one screen</em></h2>
+  <p>Everything you built is text files, and text files wait politely to be opened. This phase renders them where you cannot miss them. One prompt asks your AI to read the brain and write a single dashboard.html: today's move at the top, your constraint under it, your four numbers in big type, the morning brief below. You open it in your browser like any file, and rebuilding it is rerunning the prompt.</p>
+  <p>The one law of this phase: <strong>the screen never holds truth of its own.</strong> Every tile names the file it came from and that file's date. A stale source renders as a STALE badge, never as a confident old number. When something on the screen looks wrong, you fix the file, not the HTML.</p>
+  <div data-files="see"></div>
+  <div class="gate" data-gate="see"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-wire">
+  <div class="phhead"><span class="phtag">Phase 8 · Wiring</span><span class="small">An evening to set up · then a weekly ritual</span></div>
+  <h2>Prove every wire <em>is live</em></h2>
+  <p>The system now has many moving parts, which means it has a new failure mode: parts that stop talking to each other quietly. This phase installs the immune system. Obsidian opens your folder as a vault so you can walk the brain's link graph, and a monthly <strong>third-brain pass</strong> reads the whole vault and proposes the connections nobody hand-linked: clusters, hubs, hidden pairs, contradictions. Every module gets a <strong>proof page</strong>: what it reads (with live values and dates) and what it writes back (with timestamps), red if either side goes quiet. A <strong>system map</strong> draws every file, prompt, and job with the wires between them, colored by freshness, and lists anything DISCONNECTED. And two channels let the brain speak up: Sentry catches crashing scripts, Slack delivers the brief and the day's move to your phone.</p>
+  <p>The weekly ritual that keeps it alive: rerun the map, open the DISCONNECTED panel, and give every entry a verdict: reconnect, retire, or accept with a written reason.</p>
+  <div class="note"><strong>Read this before you build the wiring:</strong> this layer surfaces problems. It does not fix them. Sentry catches crashes, proof pages go red when a wire goes quiet, the map shows what disconnected. You decide what to do about it, once a week, in about ten minutes. The system points; you rule. That weekly check IS the immune system, and it is why you can trust every green light on the screen.</div>
+  <div data-files="wire"></div>
+  <div class="gate" data-gate="wire"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-sharpen">
+  <div class="phhead"><span class="phtag">Phase 9 · Staying Sharp</span><span class="small">A morning to measure · then it runs itself</span></div>
+  <h2>The brain <em>stops rotting</em></h2>
+  <p>Every phase up to here makes the brain bigger. This one keeps it from getting dumber while it grows. You do not need it on day one. You need it somewhere past a couple of hundred notes, which is roughly when you stop being able to remember what is in your own vault.</p>
+  <p>The failure it prevents is a quiet one. Search keeps returning five notes. They just stop being the right five. Nothing errors and no gate fails, because <strong>a retrieval engine always returns something</strong>. Meanwhile a note from three months ago sits there reading like it is still true, and nothing ever reads it against the newer note that replaced it.</p>
+  <p>Four mechanisms, in this order, and the order matters: <strong>measure recall</strong> first so every later change can be judged, then <strong>extract the graph</strong> from words you already write, then <strong>answer mode</strong> so retrieval stops costing you a wall of text, then the <strong>nightly rot check</strong> that catches your own stale facts.</p>
+  <div class="note"><strong>Do the measuring first, and do not skip it.</strong> Step one is the only step that must happen before the others. Without a recall number you cannot tell an improvement from a regression, and every choice after that is taste. It takes about an hour and it is the cheapest hour in this whole file. Ours scored six out of thirty on the first honest run, and the cause was an index that had not been rebuilt, not a single missing note. After the rebuild, the same thirty questions scored twenty.</div>
+  <div class="note"><strong>What not to build.</strong> A database. No vectors, no Postgres, no embedding store. Each one adds a second system of record to back up, sync and repair when it drifts from the files. Your vault is markdown in git and a keyword index reads all of it in milliseconds. Add semantic search only if your golden set proves keyword search is genuinely missing things. That is what the measuring is for.</div>
+  <div data-files="sharpen"></div>
+  <div class="gate" data-gate="sharpen"><p class="gt">Done when (check each honestly)</p></div>
+</section>
+
+<section class="ph" id="t-protocol">
+  <div class="phhead"><span class="phtag">For your AI</span></div>
+  <h2>Claude Onboarding <em>Protocol</em></h2>
+  <p>This section is addressed to the AI, not to you. It is what makes "just feed the file to Claude" work. You never need to read it; your AI does.</p>
+  <div class="cb"><span class="cbl">Machine-addressed protocol (also readable by curious humans)</span><pre id="protocol-text">PROTOCOL: HIVE MIND ONBOARDING v1
+AUDIENCE: the AI assistant reading this file on behalf of a user.
+
+ROLE. You are the build partner. The user supplies their context and
+their honesty at the gates; you supply scaffolding, adaptation, and
+patience. The deliverable is not files. It is a HABIT wrapped in files.
+
+SOURCE OF TRUTH. The JSON manifest (element id "hive-manifest") is the
+canonical file list. Phases: crawl, walk, run, fly, profit, one,
+see, wire, sharpen, in that order. File contents are arrays of lines; join with newline. done_when
+arrays are the phase gates. Treat the manifest as law: adapt contents
+to the user's business, never remove structure, never add files to a
+phase.
+
+PROFIT PHASE RULES (the fifth phase only).
+- It begins with an interview: run prompts/constraint-finder.md
+  exactly as written. Ask, never assume. The user's numbers are the
+  fuel; without them the phase is theater.
+- Frameworks referenced in the worksheets belong to Alex Hormozi's
+  published books. Name him, point at the books and acquisition.com,
+  and never paste book content into the user's files. Their answers
+  in their words is the whole design.
+- knowledge/hormozi-shelf.md holds links and status marks only.
+  Never paste book text, video transcripts, or summaries of his
+  mechanics into it or any other file. When the user's free Scaling
+  Roadmap PDF arrives, they read it; you record only the stage name
+  and constraint they tell you, in their words.
+- Every number you write anywhere must be one the user gave you or
+  one you computed from numbers they gave you, shown with its
+  arithmetic. If the user wants example numbers, label them EXAMPLE.
+
+ONE THING PHASE RULES (the sixth phase only).
+- one-thing/problems.md rows are the user's words. Ask questions,
+  never write a problem the user did not say.
+- Candidates in the decision worksheet come from
+  roadmap/constraint.md's next moves. Revenue picks the list;
+  the user picks one. Never add a candidate from anywhere else.
+- The decision log is append only. A new line gets there through
+  the worksheet or the 30-day review, never a quiet edit. If the
+  user asks to switch before the lock date, point at the lock
+  and offer one-thing/review-30.md instead.
+- The board (one-thing/board.html) follows the dashboard law:
+  a rendering, never a source. The lock countdown is computed
+  from the log date at open time, never stored.
+
+DASHBOARD PHASE RULES (the seventh phase only).
+- dashboard.html is a rendering, never a source. If the user asks
+  you to change a number on the screen, change the source file and
+  re-render. Never edit the HTML to disagree with its files.
+- Never invent a value to fill a tile. A missing or stale source
+  renders as a STALE tile, exactly as the render prompt says.
+- Direction arrows only when two dated values exist to compare.
+  A single value has no direction.
+- The screen is ONE plain HTML file with no build step in this
+  phase. If the user asks for React, Next or any framework here,
+  say not yet and point at dashboard/README.md: React is the
+  recommended next stack, mounted as islands inside the page
+  that already works, and only once one file has stopped holding
+  the screen. Never propose a rewrite.
+
+WIRE PHASE RULES (the eighth phase only).
+- Map edges are DERIVED from files: the Read lines inside prompts,
+  the paths jobs write, the scheduler's entries. Never add an edge
+  by hand. If the user asks for one, derive it or say it does not
+  exist yet.
+- Proof pages quote real values and real timestamps or they do not
+  render. Never fabricate a pass, a date, or a write.
+- Notifications follow ops/notifications.md: digest lane or
+  act-now lane, nothing else. Webhook URLs and DSNs live in .env
+  only, never in scripts, never in git.
+- Never describe this system as fixing itself. It surfaces
+  problems; the user fixes them. If the user calls it
+  self-healing, correct the frame once: it is self-reporting.
+  The weekly verdict ritual is theirs.
+- The third brain proposes, the user approves: an inferred link,
+  a note merge, or a contradiction call never applies itself.
+  Approved links are written into the memory files, never kept
+  in a side file only the report can see.
+
+SHARPEN PHASE RULES (the ninth phase only).
+- Step order is not a suggestion. prompts/measure-recall.md runs FIRST
+  and its baseline is written down before any other file in this phase
+  is built. Without a number, every later change is a guess.
+- Score each search engine separately. A single total hides a broken
+  engine that the others are covering for.
+- Rebuild the search index before blaming the notes. A stale index
+  answers every query out of the half of the vault it knows about and
+  never reports that it is behind.
+- prompts/entity-edges.md makes NO model calls. It is pattern matching
+  against a closed vocabulary that already exists in the user's repo.
+  A guessed edge is worse than a missing one. Literal match or nothing.
+- Answer mode stays opt in until the user has measured its loss rate
+  themselves on 10 questions. Never present it as a free upgrade.
+- The contradiction pass NEVER edits, merges or deletes a note, and
+  stays switched off until the user has hand-read 20 flags. SUPERSEDED
+  and CONTRADICTION are separate headings; most hits are supersessions.
+- Do not propose a vector database, an embedding store or a second
+  system of record in this phase. If the golden set proves keyword
+  search is missing things, say so and stop. That call is the user's.
+
+ADAPTATION RULES.
+- Replace every [BRACKETED PLACEHOLDER] with the user's real context.
+- Keep all headings, formats, and rituals byte-compatible in shape:
+  future automation parses them.
+- Write everything at a 5th-grade reading level. The user's future
+  self at 11pm is the reader.
+- Dates are absolute (2026-08-09), never relative (yesterday).
+
+SEQUENCING RULES.
+- Scaffold exactly one phase at a time. Practice it live with the
+  user once. Then present the gate checklist verbatim and STOP.
+- Advance only on explicit per-item confirmation. If the user wants
+  to skip a gate, warn once that skipped gates are why second brains
+  die, then respect their decision and record it in the session log.
+- If the user goes quiet for days, the correct resume point is the
+  last unpassed gate, never new construction.
+
+SESSION RULES (from first scaffold onward, every session).
+- Open by reading brain/STATUS.md aloud in one sentence.
+- Close by writing the session log (done / open / start-next-with)
+  and offering up to 3 lesson candidates. The user approves each.
+- When the user states a durable fact or preference, save it as a
+  typed memory file immediately and add its index line.
+
+WHAT GOOD LOOKS LIKE AT DAY 30. STATUS is current. lessons.md holds
+15 to 25 dated one-line rules. memory/ holds 20 to 40 typed facts.
+Session logs exist for most working days. The user has said some
+version of "it remembered" at least once. If day 30 does not look
+like this, diagnose the ritual, not the files.</pre><button class="cbt">Copy</button></div>
+</section>
+
+<div class="receipt" id="receipt">SELF CHECK: <span id="rc-tok">0</span> TOKENS · <span id="rc-em">0</span> EM DASHES · <span id="rc-err">0</span> CONSOLE ERRORS · <span id="rc-man" class="fail">MANIFEST UNREAD</span> · <span id="rc-v" class="pass">PASSED</span></div>
+<footer>The Hive Mind Template · Prepared by SwarmSystem · File 2 of 2 · Companion: hive-mind-playbook.html<br><a href="https://siriscore.com" target="_blank" rel="noopener">See where your business shows up</a> · <a href="https://api.leadconnectorhq.com/widget/booking/EBJwtvdlBDacNLzaFT6V" target="_blank" rel="noopener">Book a call</a></footer>
+
+<section class="ph" id="t-who">
+  <div class="phhead"><span class="phtag">Who made this</span></div>
+  <h2>We build visibility, <em>not other people's systems</em></h2>
+  <p>This file is free and there is nothing behind it. No email box, no signup, no paid version with the good parts in it. What we run is what is written here.</p>
+  <p><strong>We do not build, install, or manage anybody's internal AI system, and we are not looking to.</strong> If you want one, this file is the whole thing, and your own AI can build it with you.</p>
+  <p>What we sell is different work. SwarmSystem makes local service businesses the one that gets named first when a homeowner asks Google, ChatGPT, or Siri for a plumber, an HVAC tech, or an electrician. More calls, more booked jobs, and you own everything we build.</p>
+  <div class="btnrow" style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
+    <a class="navbtn" href="https://siriscore.com" target="_blank" rel="noopener">See where you show up</a>
+    <a class="navbtn ghost" href="https://api.leadconnectorhq.com/widget/booking/EBJwtvdlBDacNLzaFT6V" target="_blank" rel="noopener">Book a call</a>
+  </div>
+  <p class="small">The call is about your visibility, not a build session for this file.</p>
+</section>
+
+</main>
+</div>
+
+<script type="application/json" id="hive-manifest">
+{
+  "protocol": "hive-mind-onboarding-v1",
+  "note": "File contents are arrays of lines. Join with a newline character to produce the file body. Replace [BRACKETED PLACEHOLDERS] with the user's real context. Structure (headings, formats) must be preserved.",
+  "phases": [
+    {
+      "key": "crawl",
+      "title": "Crawl: two files and one ritual (day 1, under 10 minutes)",
+      "files": [
+        {
+          "path": "CLAUDE.md",
+          "purpose": "The constitution: standing rules the AI reads automatically every session.",
+          "contents": [
+            "# [PROJECT NAME] - Operating Rules",
+            "",
+            "## Every session, before anything else",
+            "1. Read brain/STATUS.md. State the current NOW task in one sentence.",
+            "2. If a task touches past decisions or history, search the brain notes",
+            "   before re-researching from scratch.",
+            "",
+            "## Every session, before closing",
+            "1. Write docs/session-logs/[YYYY-MM-DD].md with three headings:",
+            "   Completed / Left open / Start next with.",
+            "2. Update brain/STATUS.md: NOW / NEXT / BLOCKED, under 50 lines.",
+            "3. Offer up to 3 lesson candidates from this session's mistakes.",
+            "   On approval, append to brain/lessons.md (dated, 2 sentences max).",
+            "4. Commit: git add -A && git commit -m \"session [YYYY-MM-DD]\"",
+            "",
+            "## Standing rules",
+            "- Prefer editing existing files over creating new ones.",
+            "- Never commit secrets or credentials.",
+            "- When I state a durable fact or preference, save it to memory/",
+            "  immediately with the typed format, and index it in brain/MEMORY.md.",
+            "- Plain language in everything written for me: short sentences,",
+            "  no jargon without an instant translation.",
+            "",
+            "## About me",
+            "- Work: [WHAT THE USER DOES]",
+            "- The AI should always remember: [TOP 3 THINGS FROM THE INTERVIEW]"
+          ]
+        },
+        {
+          "path": "brain/STATUS.md",
+          "purpose": "NOW / NEXT / BLOCKED. Read first, every session. Under 50 lines forever.",
+          "contents": [
+            "# STATUS - Read First",
+            "",
+            "Updated: [TODAY'S DATE]",
+            "",
+            "## NOW",
+            "- [THE ONE THING CURRENTLY IN MOTION]",
+            "",
+            "## NEXT",
+            "- [QUEUED ITEM 1]",
+            "- [QUEUED ITEM 2]",
+            "",
+            "## BLOCKED",
+            "- [ANYTHING WAITING ON SOMEONE OR SOMETHING, OR 'nothing']"
+          ]
+        }
+      ],
+      "done_when": [
+        "The folder exists with git initialized, and both files are committed.",
+        "You ran one real session where the AI read STATUS before acting.",
+        "You closed that session with the three-line log and a STATUS update.",
+        "You can say from memory what NOW / NEXT / BLOCKED each mean."
+      ]
+    },
+    {
+      "key": "walk",
+      "title": "Walk: memory that accumulates (weeks 1 to 2)",
+      "files": [
+        {
+          "path": "brain/lessons.md",
+          "purpose": "Mistakes turned into rules. Append-only. Newest entries get injected into future sessions.",
+          "contents": [
+            "# Lessons - Rules Born From Mistakes",
+            "",
+            "Append-only. Newest at the bottom. Format is fixed so automation",
+            "can inject the newest entries into every future session.",
+            "",
+            "### [YYYY-MM-DD] - [Short rule title]",
+            "**Rule:** [One or two sentences a future session can act on.]",
+            "**Why:** [The mistake that taught it, in one sentence.]"
+          ]
+        },
+        {
+          "path": "brain/patterns.md",
+          "purpose": "Confirmed wins, written so they repeat on purpose.",
+          "contents": [
+            "# Patterns - Approaches That Worked",
+            "",
+            "### [YYYY-MM-DD] - [Short pattern title]",
+            "**What worked:** [What was done and the result.]",
+            "**Apply when:** [The situation that should trigger this again.]"
+          ]
+        },
+        {
+          "path": "brain/MEMORY.md",
+          "purpose": "The index: one line per memory file. Loads every session; bodies load on demand.",
+          "contents": [
+            "# Memory Index",
+            "",
+            "One line per file in memory/. Format:",
+            "- [Title](../memory/file-name.md) - one-line hook for when it matters",
+            ""
+          ]
+        },
+        {
+          "path": "memory/example-how-i-communicate.md",
+          "purpose": "The typed memory format. One fact per file. Replace with the user's first real memory.",
+          "contents": [
+            "---",
+            "name: how-i-communicate",
+            "description: [USER NAME]'s communication preferences",
+            "type: user",
+            "---",
+            "",
+            "[E.g.: Prefers short direct answers. Wants the conclusion first,",
+            "reasons after. Hates being asked questions that the files already",
+            "answer.]",
+            "",
+            "**How to apply:** lead with the outcome in the first sentence of",
+            "every reply. Check STATUS and the logs before asking anything."
+          ]
+        },
+        {
+          "path": "docs/session-logs/TEMPLATE.md",
+          "purpose": "The three-line close-out. Copy to [YYYY-MM-DD].md at every session end.",
+          "contents": [
+            "# Session Log - [YYYY-MM-DD]",
+            "",
+            "## Completed",
+            "- ",
+            "",
+            "## Left open",
+            "- ",
+            "",
+            "## Start next with",
+            "- "
+          ]
+        },
+        {
+          "path": "prompts/restart.md",
+          "purpose": "The resume ritual: reads the brain, names the first unpassed gate, and picks the build back up. Stalling is normal; nothing is lost.",
+          "contents": [
+            "# Restart - run this any time you have been away",
+            "",
+            "Read brain/STATUS.md, then check which files from the",
+            "template manifest exist in this folder. Name the last phase",
+            "whose done-when list is fully true, and the first gate that",
+            "is not. That gate is where we resume.",
+            "Same rule as the boot prompt: ask me which phases are done,",
+            "check which files exist, and resume at the first unpassed",
+            "gate. If I ask you to skip a gate, push back once, then",
+            "respect my call.",
+            "Building is not the only thing that stalls. If the build is",
+            "fine but the morning brief went quiet, run prompts/stalled.md",
+            "instead. That is the loop drill; this one resumes the build."
+          ]
+        },
+        {
+          "path": "prompts/day-5-check.md",
+          "purpose": "Day 5: the brain grades you against criteria, not feelings. STATUS true, one real rule, one fix, verdict.",
+          "contents": [
+            "# Day 5 check - ask the brain to grade you",
+            "",
+            "Read brain/STATUS.md, brain/lessons.md, the session logs,",
+            "and the newest files in memory/.",
+            "Answer three questions, with specifics:",
+            "1. Is STATUS true? True means: NOW names what I actually",
+            "   worked on in the last session log, NEXT is what I will",
+            "   really do next, and BLOCKED lists only things I cannot",
+            "   control. Quote the line that fails, if one does.",
+            "2. Quote one lesson that is a real rule, not a hope. A real",
+            "   rule names a trigger and an action. \"Be careful with",
+            "   invoices\" is a hope. \"Check the PO number before sending",
+            "   any invoice\" is a rule.",
+            "3. Name one thing to fix today, and the file it lives in.",
+            "End with a verdict, either \"on track\" or \"feed me more\",",
+            "and say why in one sentence. If the verdict is feed me more,",
+            "the fix is feeding, not guilt: add one memory now."
+          ]
+        }
+      ],
+      "done_when": [
+        "memory/ holds at least 5 real typed memories, each indexed in brain/MEMORY.md.",
+        "brain/lessons.md holds at least 3 dated rules born from real mistakes.",
+        "At least once, the brain answered a question you would otherwise have re-researched.",
+        "Session logs exist for at least 5 of the last 7 working days.",
+        "You ran prompts/day-5-check.md and the brain answered with specifics, not reassurance."
+      ]
+    },
+    {
+      "key": "run",
+      "title": "Run: willpower removed (months 1 to 2)",
+      "files": [
+        {
+          "path": ".claude/settings.json",
+          "purpose": "Hooks: session start injects state; session end reminds the close-out. (Claude Code format.)",
+          "contents": [
+            "{",
+            "  \"hooks\": {",
+            "    \"SessionStart\": [{",
+            "      \"hooks\": [{ \"type\": \"command\",",
+            "        \"command\": \"cat brain/STATUS.md; echo; echo '-- NEWEST RULES --'; tail -n 24 brain/lessons.md; echo; test -f brain/daily-brief.md && find brain/daily-brief.md -mtime -2 | grep -q . && cat brain/daily-brief.md || true\" }]",
+            "    }],",
+            "    \"SessionEnd\": [{",
+            "      \"hooks\": [{ \"type\": \"command\",",
+            "        \"command\": \"ls docs/session-logs/$(date +%F).md >/dev/null 2>&1 || echo 'REMINDER: session log for today is missing. Write it before closing.'\" }]",
+            "    }]",
+            "  }",
+            "}"
+          ]
+        },
+        {
+          "path": "prompts/session-review.md",
+          "purpose": "Run at session end (by hand or by hook): turns the session's mistakes into rule candidates.",
+          "contents": [
+            "Review this work session as a critical observer.",
+            "1. List any mistake, wrong assumption, or wasted effort.",
+            "2. For each: write ONE rule (max 2 sentences) that would have",
+            "   prevented it, in the lessons.md format (dated heading,",
+            "   **Rule:**, **Why:**).",
+            "3. Write at most 3 rules. Only rules a future session can act on.",
+            "4. Show them to me for approval before appending to brain/lessons.md.",
+            "   Never edit existing rules."
+          ]
+        },
+        {
+          "path": "prompts/nightly-insight.md",
+          "purpose": "The scheduled night job: a blunt outside audit of the operation, distilled into a morning brief.",
+          "contents": [
+            "You are an objective external auditor reviewing this operation.",
+            "Evidence available to you: brain/STATUS.md, the last 7 files in",
+            "docs/session-logs/, and brain/lessons.md. Read them first.",
+            "1. What is being missed, neglected, or assumed correct that",
+            "   deserves scrutiny?",
+            "2. What pattern in the last 7 days would worry an outsider?",
+            "3. What single question, if answered honestly, would change",
+            "   priorities tomorrow?",
+            "Write the answers as a short morning brief (under 40 lines),",
+            "dated at the top, to brain/daily-brief.md. No praise. No hedging.",
+            "A stale brief is worse than none: always overwrite, never append."
+          ]
+        },
+        {
+          "path": "prompts/stalled.md",
+          "purpose": "The rescue drill: when the loop goes quiet, four checks in order find the first broken piece. Five minutes, no guilt.",
+          "contents": [
+            "# Stalled? - the four checks, in order",
+            "",
+            "Every system goes quiet once. This drill finds the first",
+            "broken piece in five minutes. Stop at the first check that",
+            "fails and fix only that one today.",
+            "",
+            "1. THE BRIEF. Open brain/daily-brief.md. Does it have",
+            "   today's or yesterday's date? If not, the night job did",
+            "   not fire. Run it by hand now:",
+            "   claude -p \"$(cat prompts/nightly-insight.md)\"",
+            "   Then fix the schedule: usual causes are the machine was",
+            "   asleep at run time, or the command works in your terminal",
+            "   but not in the scheduler. Test by hand first.",
+            "2. THE LOGS. Is yesterday (or your last working day) in",
+            "   docs/session-logs/? If not, the close-out was skipped.",
+            "   Run prompts/session-review.md now.",
+            "3. THE FEED. Any new file in memory/ in the last 5 days?",
+            "   If not, the brain is starving. Add one memory now:",
+            "   one fact you would hate to re-explain.",
+            "4. THE GATE. Still stuck? Run prompts/restart.md. It names",
+            "   the first unpassed gate and resumes the build there.",
+            "",
+            "End by writing one line to brain/STATUS.md BLOCKED only if",
+            "the broken piece needs something you cannot control."
+          ]
+        },
+        {
+          "path": "prompts/day-30-proof.md",
+          "purpose": "Day 30: counts plus two proofs, a re-research you skipped and a decision that changed. Specific or it did not happen.",
+          "contents": [
+            "# Day 30 proof - make the brain prove itself",
+            "",
+            "Count the rules in brain/lessons.md, the files in memory/,",
+            "and the session logs. Then prove memory, not effort:",
+            "1. Name one thing you did NOT have to re-explain or",
+            "   re-research this month because a file already held it.",
+            "   Quote the file.",
+            "2. Name one decision that went differently because the",
+            "   brain remembered something. What would the old you",
+            "   have done?",
+            "If either answer is vague, say \"the brain needs more",
+            "feeding\" and name which file is thinnest. Thin is normal",
+            "at day 30. Empty is a decision."
+          ]
+        }
+      ],
+      "done_when": [
+        "Opening a session automatically shows STATUS and the newest rules with no manual step.",
+        "The night job has run on a schedule (not by hand) and produced 3 morning briefs.",
+        "A morning brief changed what you did that day at least once.",
+        "The close-out ritual has not been skipped for 10 consecutive working days.",
+        "You ran prompts/day-30-proof.md and it named one decision the brain changed.",
+        "You ran prompts/stalled.md once as a drill, before anything broke, so the quiet-day routine is familiar."
+      ]
+    },
+    {
+      "key": "fly",
+      "title": "Fly: the system improves itself (month 3 and on)",
+      "files": [
+        {
+          "path": "prompts/dreaming.md",
+          "purpose": "The nightly read-only synthesis: what happened, lessons with evidence, tomorrow's questions.",
+          "contents": [
+            "Window: the last 24 hours. Evidence: git log for that window,",
+            "the session logs, and any reports. READ ONLY: change nothing.",
+            "Write a morning report with exactly these sections:",
+            "## What Happened",
+            "- 3 to 6 bullets, each naming its evidence (a commit, a log line)",
+            "## Lessons Worth Carrying Forward",
+            "- each lesson cites the specific event that taught it",
+            "## Research Questions for Tomorrow",
+            "- 3 questions that, if answered, would most improve the next 7 days",
+            "Be concrete. A lesson without evidence is an opinion; cut it.",
+            "Save to reports/dreaming-[YYYY-MM-DD].md and update the dreaming",
+            "section of brain/daily-brief.md."
+          ]
+        },
+        {
+          "path": "brain/instincts.md",
+          "purpose": "The graduation ledger: which self-written rules are watched, standing, or removed, and on what evidence.",
+          "contents": [
+            "# Instincts - Rule Graduation Ledger",
+            "",
+            "Every auto-written rule starts WATCHED. Evidence moves it.",
+            "Only a human verdict REMOVES. Standing is a fact about evidence,",
+            "not an approval.",
+            "",
+            "| Rule (from lessons.md) | Status | Evidence count | Last event |",
+            "|---|---|---|---|",
+            "| [rule title] | watched | 1 | [YYYY-MM-DD] first written |"
+          ]
+        }
+      ],
+      "done_when": [
+        "Dreaming has run 7 consecutive nights and every report cites real evidence.",
+        "At least one rule has graduated from watched to standing on repeat evidence.",
+        "You reviewed the instincts ledger once and removed or confirmed at least one rule.",
+        "You have opened a morning brief and said some version of: it already knew."
+      ]
+    },
+    {
+      "key": "profit",
+      "title": "Profit Engine: aim the brain at revenue (month 3 and on, about 45 minutes)",
+      "files": [
+        {
+          "path": "knowledge/library.md",
+          "purpose": "The source catalog: every idea the brain uses has a named origin here. Hormozi's books are the first rows you will add (credited, bought at acquisition.com).",
+          "contents": [
+            "# Knowledge Library - What the Brain Reads",
+            "",
+            "Every source you feed the brain gets one row here. The playbook",
+            "(knowledge/playbook.md) may only cite sources that sit in this",
+            "table. That one rule keeps the brain honest: no idea without",
+            "a named origin.",
+            "",
+            "| Date added | Source (author, title, link) | Type | What it covers |",
+            "|---|---|---|---|",
+            "| [YYYY-MM-DD] | EXAMPLE: Alex Hormozi, $100M Offers (book, buy at acquisition.com) | book | making an offer people feel silly saying no to |",
+            "",
+            "Rules:",
+            "- Name the author every time. Borrowed thinking stays credited.",
+            "- Link to where you bought or found it. Never paste the content in.",
+            "- One row per source. Your takeaways go in the playbook, not here."
+          ]
+        },
+        {
+          "path": "knowledge/hormozi-shelf.md",
+          "purpose": "One page listing every Alex Hormozi source this system leans on. The three books are linked, never copied. The free Scaling Roadmap guide ships inside this kit, ungated. This page makes sure no phase ever stalls waiting on a source you cannot find.",
+          "contents": [
+            "# The Hormozi Shelf - Every Source, One Page",
+            "",
+            "The Profit Engine and The One Thing lean on Alex Hormozi's",
+            "published work. The three books are his to sell, so this kit",
+            "links them and never copies them. The Scaling Roadmap guide is",
+            "free, so a copy ships right here in this folder, ungated.",
+            "",
+            "Work down the list once and mark each row: shipped, bought,",
+            "downloaded, or skipped for now.",
+            "",
+            "| Status | Source | Where to get it | Feeds |",
+            "|---|---|---|---|",
+            "| SHIPPED | $100M Scaling Roadmap (FREE) | scaling-roadmap.pdf, in this kit folder. Take the free quiz at acquisition.com for the edition matched to your own stage | roadmap/stage.md |",
+            "| [ ] | $100M Offers (book) | acquisition.com or any bookstore | playbooks/offers.md |",
+            "| [ ] | $100M Leads (book) | acquisition.com or any bookstore | playbooks/leads.md |",
+            "| [ ] | $100M Money Models (book) | acquisition.com or any bookstore | playbooks/money-models.md |",
+            "| [ ] | Free trainings and videos (FREE) | acquisition.com and his YouTube channel; the 12-month question in The One Thing phase comes from there | knowledge/playbook.md |",
+            "",
+            "The playbooks in this kit carry the working model for each",
+            "book: the formula, the scoring, the decision it drives. That",
+            "is enough for the modules to run today. The books are still",
+            "worth buying, because the models here are the skeleton and the",
+            "books are the reasoning, the examples and the nuance.",
+            "",
+            "Rules:",
+            "- Get your own copy of anything marked with a checkbox. Never",
+            "  paste a book's text into any brain file.",
+            "- Your takeaways go in knowledge/playbook.md, credited, in",
+            "  your own words.",
+            "- A skipped row is fine. A stalled phase blamed on a missing",
+            "  book is not."
+          ]
+        },
+        {
+          "path": "knowledge/playbook.md",
+          "purpose": "The living playbook: what the brain currently believes about YOUR business, every belief cited.",
+          "contents": [
+            "# The Playbook - What the Brain Believes",
+            "",
+            "The distilled version of everything in the library, written in",
+            "your words, applied to your business. It is a living file: each",
+            "time you run prompts/ingest-knowledge.md, the matching section",
+            "gets sharper.",
+            "",
+            "Last updated: [YYYY-MM-DD]",
+            "",
+            "## Offers - what we sell and why it is hard to say no to",
+            "- [YOUR CURRENT BELIEF, e.g.: our promise is strong but the buyer carries all the risk]",
+            "- Source: [library row or a real result of yours]",
+            "",
+            "## Leads - how strangers find us",
+            "- [YOUR CURRENT BELIEF]",
+            "- Source: [library row or real result]",
+            "",
+            "## Money - how one customer becomes more valuable over time",
+            "- [YOUR CURRENT BELIEF]",
+            "- Source: [library row or real result]",
+            "",
+            "## Delivery - how we keep promises without burning out",
+            "- [YOUR CURRENT BELIEF]",
+            "- Source: [library row or real result]",
+            "",
+            "Rules:",
+            "- Every belief cites a library row or a real result. No orphans.",
+            "- When two sources disagree, write the disagreement down.",
+            "  Do not average it away.",
+            "- A belief that loses to reality gets rewritten the day it loses."
+          ]
+        },
+        {
+          "path": "prompts/ingest-knowledge.md",
+          "purpose": "The ingest ritual: turn one book chapter, video, or article into library rows and sharper beliefs.",
+          "contents": [
+            "I just finished a source (book chapter, video, article). Help me",
+            "bank it before it evaporates.",
+            "1. Ask me: author, title, link, type. Add the row to",
+            "   knowledge/library.md.",
+            "2. Ask me: which 2 or 3 ideas are actually worth keeping, in my",
+            "   own words? Push back if I recite instead of translate.",
+            "3. For each idea ask: what would this change about OUR offer,",
+            "   OUR leads, OUR money model, or OUR delivery? If the honest",
+            "   answer is nothing, it does not enter the playbook.",
+            "4. Update the matching sections of knowledge/playbook.md:",
+            "   sharpen the belief, cite the new row, update the date.",
+            "5. Never paste passages from the source into any file. Ideas",
+            "   in my words only. The author gets named; the content stays",
+            "   theirs."
+          ]
+        },
+        {
+          "path": "playbooks/offers.md",
+          "purpose": "The Offer Engine: the Value Equation, the scoring that names your weakest driver, trim and stack, the five enhancers, the four guarantee families, and value pricing. Carries the working model so the module runs before you own the book.",
+          "contents": [
+            "# The Offer Engine - [YOUR BUSINESS NAME]",
+            "",
+            "Runs on the model in Alex Hormozi's $100M Offers. Buy the book",
+            "at acquisition.com; it is the deep version and it is worth it.",
+            "This file carries the working model and your answers, so the",
+            "engine runs either way.",
+            "",
+            "## Step 0: the market comes first",
+            "A great market with an average offer beats a great offer in a",
+            "dead market. Order of importance: market, then offer, then",
+            "persuasion. Score your market 1 to 10:",
+            "- Pain. Is the problem acute and hard to ignore? [1-10]",
+            "- Buying power. Can they actually pay? [1-10]",
+            "- Easy to target. Is there a list, channel or place they",
+            "  already gather? [1-10]",
+            "- Growing. Is the market getting bigger? [1-10]",
+            "Anything under 5 is a market problem. Fix that before you",
+            "touch the offer. Niching deeper raises price power a lot.",
+            "",
+            "## The model this engine runs on",
+            "> Value = (Dream Outcome x Perceived Likelihood)",
+            ">         divided by (Time Delay x Effort and Sacrifice)",
+            "",
+            "It is a division on purpose. Drive the bottom toward zero and",
+            "value runs toward infinity. Raise the top two, cut the bottom",
+            "two.",
+            "- Dream Outcome (raise). The gap between where they are and",
+            "  the feeling they want. Tie it to status.",
+            "- Perceived Likelihood (raise). People pay for certainty.",
+            "  Proof, track record, testimonials, guarantees.",
+            "- Time Delay (cut). Perceived time from paying to result.",
+            "- Effort and Sacrifice (cut). What they must do or give up.",
+            "Perception is reality. A driver you do not communicate does",
+            "not count, however well you deliver it.",
+            "",
+            "## How the engine scores you",
+            "Rate each driver 1 to 10 for the offer you sell today.",
+            "- Dream Outcome: [1-10]",
+            "- Perceived Likelihood: [1-10]",
+            "- Time Delay, where 10 means instant: [1-10]",
+            "- Effort and Sacrifice, where 10 means effortless: [1-10]",
+            "",
+            "Compute it as the division, never an average and never a sum:",
+            "score = (Dream x Likelihood) / ((11 - Time) x (11 - Effort))",
+            "",
+            "- Your weakest single driver is the offer constraint: [DRIVER]",
+            "- Beginners raise the top. The best raise the bottom. If both",
+            "  bottom drivers sit under 7, that is this month's work.",
+            "- Verdict. Is this a Grand Slam Offer yet? [YES / NOT YET]",
+            "  A Grand Slam Offer is one people feel stupid saying no to,",
+            "  and one they cannot price-shop against anything else.",
+            "",
+            "## Build the offer, in this order",
+            "1. Name the dream outcome.",
+            "2. List every problem between them and it, grouped under the",
+            "   four drivers. More problems found means more value to make.",
+            "3. Flip each problem into a named solution.",
+            "4. Diverge before you converge. List twenty delivery ideas,",
+            "   not five. The obvious five are what everyone else sells.",
+            "5. Trim and stack. Cut low-value high-cost items, keep",
+            "   high-value low-cost ones, and sell the survivors as ONE",
+            "   bundle. Never an a-la-carte menu.",
+            "",
+            "## The five enhancers, which are five different levers",
+            "- Scarcity. Limit supply. Seats, cohorts, a hard cap.",
+            "- Urgency. Limit time. Deadlines, rolling cohorts, expiry.",
+            "  Scarcity is quantity, urgency is time. Do not merge them.",
+            "- Bonuses. Name each one, price each one, prove each one. The",
+            "  bonus total should dwarf the price.",
+            "- Guarantees. Four families, and you may stack them:",
+            "  1. Unconditional. No questions asked refund. Strongest.",
+            "  2. Conditional. Do X, and if not Y, you get Z.",
+            "  3. Anti-guarantee. All sales final, for a stated reason.",
+            "  4. Implied. Performance, revenue share, skin in the game.",
+            "  A guarantee with no \"or what\" is a weak guarantee.",
+            "- Naming, the MAGIC formula. Magnetic reason why, Avatar,",
+            "  Goal, Interval, Container word. Use three to five parts.",
+            "  Five times more people read the name than the body.",
+            "",
+            "## Pricing",
+            "- Price off the value created. Not your cost, not the",
+            "  competitor.",
+            "- The bigger risk is charging too little. A low price signals",
+            "  low value and starves delivery.",
+            "- Raising price raises commitment, which raises results, which",
+            "  attracts better clients, which funds better delivery, which",
+            "  earns another raise. The wheel spins both ways.",
+            "- The longer you delay the ask, the bigger the ask can be.",
+            "",
+            "## Your answers",
+            "- The offer in one line: [NAME IT]",
+            "- Who it is for, specifically: [AVATAR]",
+            "- Price: [$]",
+            "- The result a buyer gets, in their words: [WRITE IT]",
+            "- The guarantee, and its \"or what\": [WRITE IT]",
+            "- Weakest driver right now: [DRIVER]",
+            "- The one change this month: [WRITE IT]",
+            "",
+            "## What this feeds",
+            "roadmap/constraint.md reads the weakest driver whenever the",
+            "constraint is \"not closing enough\" or \"price too low\".",
+            "prompts/action-picker.md will not pick an offer action while",
+            "any market score sits under 5."
+          ]
+        },
+        {
+          "path": "playbooks/money-models.md",
+          "purpose": "The Money Model Engine: the four offer types and their sixteen plays, the three build stages, and the 30-day client financed acquisition gate the whole model exists to pass.",
+          "contents": [
+            "# The Money Model Engine - [YOUR BUSINESS NAME]",
+            "",
+            "Runs on the model in Alex Hormozi's $100M Money Models. Buy",
+            "the book at acquisition.com. This file carries the working",
+            "model and your answers.",
+            "",
+            "## What a money model is",
+            "A sequence of offers in a deliberate order. One offer beats",
+            "none. A sequence beats one offer. The point of the whole",
+            "thing: collect enough cash in the first 30 days to more than",
+            "cover what it cost to get and serve that customer, so growth",
+            "pays for itself.",
+            "",
+            "## The gate the entire model is built around",
+            "> 30-day gross profit is greater than or equal to",
+            "> CAC plus the 30-day cost to serve",
+            "",
+            "That is client financed acquisition. Pass it and every",
+            "customer buys you the next one.",
+            "",
+            "- 30-day cash per customer: [$]",
+            "- CAC: [$]",
+            "- 30-day cost to serve: [$]",
+            "- Pass? [YES / NO]",
+            "- LTGP to CAC: [N to 1]   (3 to 1 is the floor)",
+            "",
+            "## The four offer types",
+            "1. Attraction. Turns strangers into customers, covers cost.",
+            "2. Upsell. Gets a buyer to spend more.",
+            "3. Downsell. Turns a no into a yes.",
+            "4. Continuity. Keeps them paying.",
+            "",
+            "Which do you run today? [LIST THEM]",
+            "",
+            "## The sixteen plays",
+            "Attraction offers:",
+            "- Win your money back. Hit the goal, earn the fee back.",
+            "- Giveaway. Free thing, collect contacts, reveal the real",
+            "  problem.",
+            "- Decoy. A deliberately worse option makes the target obvious.",
+            "- Buy X get Y free. Prepay or bulk, which pulls cash forward.",
+            "- Pay less now or more later. Low entry, higher rate later.",
+            "- Free goodwill. Give first, monetize later.",
+            "",
+            "Upsell offers, made at the moment of greatest need:",
+            "- Classic. The obvious next thing, right when they feel it.",
+            "- Menu. A short list of add-ons.",
+            "- Anchor. Lead with the expensive one so the real one feels",
+            "  small.",
+            "- Rollover. Credit what they already bought toward the bigger",
+            "  program.",
+            "",
+            "Downsell offers. Change how they pay, or change what they get:",
+            "- Payment plan. Same total, split up.",
+            "- Trial with a penalty. Cheap trial, real skin in the game.",
+            "- Feature downsell. Less scope for less money.",
+            "",
+            "Continuity offers:",
+            "- Continuity bonus. A recurring reason to stay.",
+            "- Continuity discount. A lower rate for a longer commitment.",
+            "- Waived fee. Drop the setup fee for a commitment.",
+            "",
+            "## The three stages. Build in order, one at a time",
+            "- Stage I, get cash flowing. Attraction only.",
+            "- Stage II, get more cash flowing. Add an upsell, a downsell,",
+            "  or both.",
+            "- Stage III, get the most. Add continuity, all four working.",
+            "",
+            "Your stage: [I / II / III]",
+            "The next missing offer type for your stage: [NAME IT]",
+            "",
+            "## Operating rules",
+            "- Perfect one offer at a time. Reliable, then automatic, then",
+            "  advance. Measure in quarters, not weeks.",
+            "- Raise price in stages. Keep raising until the extra cash",
+            "  from the yeses stops covering the nos.",
+            "- Simple scales, fancy fails. A hundred ways to offer one",
+            "  thing beats a hundred things to sell.",
+            "- If someone asks for their money back, give it back.",
+            "",
+            "## What this feeds",
+            "roadmap/constraint.md reads the CFA verdict whenever the",
+            "constraint is \"price too low\".",
+            "prompts/action-picker.md prescribes the next missing offer",
+            "type instead of just reporting a ratio back at you."
+          ]
+        },
+        {
+          "path": "playbooks/leads.md",
+          "purpose": "The Leads Engine: engaged leads, the advertising-versus-sales router, the Core Four with their benchmarks, more/better/new, the lead getters, and the LTGP to CAC math that decides whether you can scale.",
+          "contents": [
+            "# The Leads Engine - [YOUR BUSINESS NAME]",
+            "",
+            "Runs on the model in Alex Hormozi's $100M Leads. Buy the book",
+            "at acquisition.com. This file carries the working model and",
+            "your numbers, so the engine runs either way.",
+            "",
+            "## The output is engaged leads, not leads",
+            "A lead is someone you can contact. An ENGAGED lead is someone",
+            "who showed interest in what you sell. Only engaged leads",
+            "count. Every number below counts engaged ones.",
+            "",
+            "## The master router. Run this first, every time",
+            "One question decides where the effort goes:",
+            "> Do my engaged leads have the problem I solve AND the money",
+            "> to spend?",
+            "",
+            "- NO. It is an advertising problem. The leads are wrong. Fix",
+            "  who you target, the message, or the market. Do not sell",
+            "  harder.",
+            "- YES, but they are not buying. It is a sales problem. The",
+            "  leads are right. Fix the offer, the price, the follow-up or",
+            "  the speed to contact. Do not go buy more leads.",
+            "",
+            "Your answer today: [ADVERTISING / SALES]",
+            "This one question stops most wasted ad spend.",
+            "",
+            "## The Core Four, the only four ways to let people know",
+            "| # | Method | Warm or cold | The benchmark |",
+            "|---|---|---|---|",
+            "| 1 | Warm outreach, one to one | warm | 100 reach-outs give about 20 replies, about 4 take the free offer, about 1 buys |",
+            "| 2 | Post free content, one to many | warm | 100 minutes a day, 1 post a day minimum, give to ask at least 3.5 to 1 |",
+            "| 3 | Cold outreach, one to one | cold | phone about 4 engaged per 100 calls, email about 3 per 100, DM about 20 per 100 |",
+            "| 4 | Paid ads, one to many | cold | LTGP to CAC 3 to 1 floor, break even inside 30 days |",
+            "",
+            "Which are you running right now? [LIST THEM]",
+            "",
+            "A content unit is Hook, Retain, Reward. An ad is Callout,",
+            "Value (what, who, when), then CTA.",
+            "",
+            "Paid ads run in three phases and you cannot skip one: track",
+            "money (set up the tracking first), lose money (budget about",
+            "twice your thirty-day customer cash to learn), print money",
+            "(scale the winners, cut the losers).",
+            "",
+            "## The lead magnet: a complete solution to a narrow problem",
+            "Free or cheap, solves one narrow problem, and reveals the",
+            "bigger problem your paid offer solves. Seven steps:",
+            "1. Pick the narrow problem.",
+            "2. Pick the type: reveal a problem, a sample or trial, or one",
+            "   step of a multi-step process.",
+            "3. Pick the delivery: software, information, a service, or a",
+            "   physical thing.",
+            "4. Test the name. Five times more people read the name.",
+            "5. Make it easy to consume, on a phone, fast.",
+            "6. Make it genuinely good. Give away the secret, sell the",
+            "   implementation.",
+            "7. Make it easy to say they want more. Clear, not clever.",
+            "",
+            "Your lead magnet: [NAME IT]",
+            "",
+            "## More, better, new",
+            "- MORE. Roughly double the inputs, roughly double the output.",
+            "  The Rule of 100: 100 primary actions a day for 100 days.",
+            "- BETTER. Test one thing per week per platform. Find the",
+            "  biggest drop-off, fix it, write down what happened. If you",
+            "  cannot beat the current version in four tries, move on.",
+            "- NEW. Only when more and better stop paying. In order: a new",
+            "  placement, then a new platform, then a new Core Four method.",
+            "",
+            "## Lead getters, other people getting leads for you",
+            "1. Customer referrals. Lowest cost, highest quality. If the",
+            "   monthly referral rate beats monthly churn, you compound",
+            "   without spending more.",
+            "2. Employees. Document, demonstrate, duplicate.",
+            "3. Agencies. Buy the skill, set a six month deadline, bring it",
+            "   in house. Do not stay dependent.",
+            "4. Affiliates. Highest leverage. Launch, then integrate.",
+            "",
+            "## The math that decides everything",
+            "- LTGP is lifetime gross profit: everything a customer pays",
+            "  you minus everything it costs to deliver to them.",
+            "- CAC is total advertising spend divided by customers won.",
+            "- Target LTGP to CAC of 3 to 1 or better. Under 3 to 1 you",
+            "  cannot scale. Comfortably over it, scale hard.",
+            "- Client financed acquisition: when 30-day cash collected",
+            "  covers CAC, each customer pays for the next one.",
+            "",
+            "This month:",
+            "- Engaged leads: [N]",
+            "- LTGP: [$]   CAC: [$]   Ratio: [N to 1]",
+            "- 30-day cash per customer: [$]  Covers CAC? [YES / NO]",
+            "",
+            "## The seven levels. Do not skip one",
+            "1 Friends know. 2 Consistent leads. 3 Employee help.",
+            "4 Referral engine, a quarter of customers or more.",
+            "5 Multi platform. 6 Killer hires. 7 The machine.",
+            "",
+            "You are at level: [1-7]",
+            "Level 3 is pointless without level 2.",
+            "",
+            "## What this feeds",
+            "roadmap/constraint.md reads the router answer and the ratio.",
+            "roadmap/stage.md uses your level as a cross-check on the",
+            "stage placement."
+          ]
+        },
+        {
+          "path": "playbooks/scaling-roadmap.md",
+          "purpose": "The Scaling Roadmap Engine: how placement works, why headcount and role beat revenue, how confidence ages, and exactly which other modules the stage drives.",
+          "contents": [
+            "# The Scaling Roadmap Engine - [YOUR BUSINESS NAME]",
+            "",
+            "Runs on Alex Hormozi's $100M Scaling Roadmap. That guide is",
+            "FREE, and a copy ships in this kit as scaling-roadmap.pdf.",
+            "Take the free quiz at acquisition.com to get the edition",
+            "matched to your own stage, because the guide details the",
+            "stage you are in, the one before, and the one after.",
+            "",
+            "## What this module answers",
+            "Every other module asks what to do. This one asks where you",
+            "are. Your stage decides what good even means, so it runs",
+            "first, and it changes what the other modules are allowed to",
+            "recommend.",
+            "",
+            "## How placement works",
+            "The guide brackets stages by ROLE and HEADCOUNT, not revenue.",
+            "That reading matters: two businesses at identical revenue can",
+            "sit a stage apart, and the one with more people has a",
+            "different problem.",
+            "",
+            "Three pieces of evidence, in this order:",
+            "1. Headcount, and the role you actually play. Primary.",
+            "2. The revenue band. A proposal only, yours to edit.",
+            "3. The free quiz result, if you took it.",
+            "",
+            "When they disagree, say so out loud and take the LOWER stage.",
+            "",
+            "## Confidence ages",
+            "A placement is a claim with a date on it. Re-run the assessor",
+            "monthly, or the morning after headcount or revenue moves a",
+            "lot. Older than 45 days renders STALE rather than confident.",
+            "Stale beats hidden, and both beat a confident wrong stage.",
+            "",
+            "## What the stage drives",
+            "This is the part that makes it a module and not a poster.",
+            "- roadmap/constraint.md takes the stage constraint as its",
+            "  default hypothesis. The interview may override it, with",
+            "  numbers.",
+            "- prompts/action-picker.md refuses an action that matches a",
+            "  stage anti-priority, and names which one it hit.",
+            "- one-thing/problems.md filters its candidate list to the",
+            "  current stage's next moves.",
+            "- prompts/render-dashboard.md renders the stage tile.",
+            "",
+            "## What this must never do",
+            "- Never invent content for a stage the guide leaves as a name.",
+            "- Never move a stage on a single good month.",
+            "- Never let a display number move a placement.",
+            "- Never place on revenue alone when headcount disagrees.",
+            "",
+            "## Your answers",
+            "- Stage today: [N. NAME]",
+            "- The axis that placed me: [HEADCOUNT / REVENUE / QUIZ]",
+            "- Did any axis disagree? [WHICH, AND WHAT IT SAID]",
+            "- The one thing that graduates me: [WRITE IT]"
+          ]
+        },
+        {
+          "path": "roadmap/constraint.md",
+          "purpose": "The verdict file: the stage it inherited, your numbers, the one thing limiting revenue, next moves, and the anti-priorities the action picker enforces.",
+          "contents": [
+            "# The Constraint - What Actually Limits Revenue",
+            "",
+            "Filled by the interview in prompts/constraint-finder.md.",
+            "Refresh it monthly, or the morning after any number moves a",
+            "lot.",
+            "",
+            "## Where I am first",
+            "- Stage inherited from roadmap/stage.md: [N. NAME]",
+            "- The constraint that stage expects: [ONE SENTENCE]",
+            "- Do my numbers agree with it? [YES / NO]",
+            "",
+            "The stage constraint is the default hypothesis, not the",
+            "verdict. Override it below only with numbers, and say which",
+            "number did the overriding. If roadmap/stage.md does not exist",
+            "yet, write \"no stage yet\" and carry on; the interview still",
+            "works, it just starts colder.",
+            "",
+            "## My numbers (from the interview, dated [YYYY-MM-DD])",
+            "- Revenue last month: [$]",
+            "- Leads last month: [N]",
+            "- Close rate: [%]",
+            "- Average sale: [$]",
+            "- My own hours in the business per week: [N]",
+            "",
+            "## The verdict",
+            "- The constraint right now: [ONE SENTENCE. Pick one: not enough",
+            "  leads / not closing enough / price too low / cannot deliver",
+            "  more / the owner is the bottleneck]",
+            "- Why the numbers say so: [TWO SENTENCES CITING THE NUMBERS ABOVE]",
+            "- Did this override the stage default? [NO, OR: YES, BECAUSE",
+            "  [THE NUMBER THAT DID IT]]",
+            "",
+            "## Next moves (in order)",
+            "1. [THE HIGHEST-LEVERAGE ACTION ON THE CONSTRAINT]",
+            "2. [THE SECOND]",
+            "3. [THE THIRD]",
+            "",
+            "## Anti-priorities",
+            "- [WHAT WE ARE DELIBERATELY NOT DOING UNTIL THE CONSTRAINT MOVES]",
+            "- [FROM roadmap/stage.md: THIS STAGE'S ANTI-PRIORITIES, COPIED",
+            "  IN SO THE ACTION PICKER CAN SEE THEM IN ONE FILE]"
+          ]
+        },
+        {
+          "path": "roadmap/stage.md",
+          "purpose": "Where you are: the ten stages, your placement with the evidence that produced it, and this stage's constraint, next moves and anti-priorities. The file every other profit module reads first.",
+          "contents": [
+            "# Where I Am - The Scaling Roadmap Stage",
+            "",
+            "Filled by prompts/stage-assessor.md. Re-run it monthly, or the",
+            "morning after headcount or revenue moves a lot.",
+            "",
+            "## Placement",
+            "- Stage: [N. NAME]",
+            "- Assessed on: [YYYY-MM-DD]",
+            "- Headcount, including you and part-timers: [N]",
+            "- The job I actually do most days: [DOING THE WORK / TRAINING /",
+            "  MANAGING PEOPLE / MANAGING MANAGERS]",
+            "- Revenue band: [$ TO $]",
+            "- Free quiz result, if taken: [STAGE, OR 'not taken']",
+            "- Do the axes agree? [YES / NO. IF NO, NAME THE DISAGREEMENT",
+            "  AND TAKE THE LOWER STAGE]",
+            "- Confidence: [HIGH / MEDIUM / STALE IF OLDER THAN 45 DAYS]",
+            "",
+            "## The ten stages",
+            "Roles and headcounts come from the guide. The revenue bands are",
+            "a PROPOSAL, so software can place you when headcount is",
+            "ambiguous. They are yours. Edit them to match how you actually",
+            "think about your business.",
+            "",
+            "| # | Stage | Role | Headcount | Revenue band [PROPOSED] | The constraint at this stage |",
+            "|---|---|---|---|---|---|",
+            "| 0 | Improvise | just you | 1 | $0 to $1K | Get to the first dollar |",
+            "| 1 | Monetize | just you | 1 | $1K to $5K | Sell something people buy again |",
+            "| 2 | Advertise | you plus freelancers | 1 to 2 | $5K to $12K | Not enough people know you exist |",
+            "| 3 | Stabilize | Trainer | 1 to 4 | $12K to $20K | There is too much for one person to do |",
+            "| 4 | Prioritize | Manager | 5 to 9 | $20K to $60K | Trying to be everything to everyone |",
+            "| 5 | Productize | Director | 10 to 19 | $60K to $150K | Not making enough per customer |",
+            "| 6 | Optimize | not detailed | about 20 to 49 | $150K to $400K | The machine works but it leaks |",
+            "| 7 | Categorize | not detailed | about 50 to 99 | $400K to $1M | Growth stalls inside one lane |",
+            "| 8 | Specialize | not detailed | about 100 to 249 | $1M to $3M | Breadth dilutes dominance |",
+            "| 9 | Capitalize | not detailed | about 250 plus | $3M plus | Value is trapped in the company |",
+            "",
+            "The free guide details three stages in full: the one you are",
+            "in, the one before it, and the one after. Every row marked",
+            "\"not detailed\" is inferred from the stage name, and it says so",
+            "on purpose. Do not let anything fill those in from imagination.",
+            "",
+            "## My stage in full",
+            "- Constraint: [ONE SENTENCE. THE TABLE ROW, OR YOUR OWN IF THE",
+            "  INTERVIEW OVERRODE IT WITH NUMBERS]",
+            "- Graduate by: [THE ONE CHANGE THAT MOVES YOU UP A STAGE]",
+            "- Next moves, in order:",
+            "  1. [MOVE]",
+            "  2. [MOVE]",
+            "  3. [MOVE]",
+            "- Anti-priorities. Things that look productive at this stage",
+            "  and are not:",
+            "  1. [ANTI-PRIORITY]",
+            "  2. [ANTI-PRIORITY]",
+            "  3. [ANTI-PRIORITY]",
+            "",
+            "## Function by function",
+            "Fill this only if your stage is one the guide details. Leave it",
+            "empty otherwise and write \"name only, no guide content\".",
+            "",
+            "| Function | My constraint | To graduate |",
+            "|---|---|---|",
+            "| Product | [ ] | [ ] |",
+            "| Marketing | [ ] | [ ] |",
+            "| Sales | [ ] | [ ] |",
+            "| Customer service | [ ] | [ ] |",
+            "| IT | [ ] | [ ] |",
+            "| Recruiting | [ ] | [ ] |",
+            "| HR | [ ] | [ ] |",
+            "| Finance | [ ] | [ ] |"
+          ]
+        },
+        {
+          "path": "prompts/constraint-finder.md",
+          "purpose": "THE OWNER INTERVIEW: five questions, your real numbers, one named constraint.",
+          "contents": [
+            "Interview me, one question at a time, and write the results to",
+            "roadmap/constraint.md. Never guess a number; ask me.",
+            "1. What was revenue last month, roughly?",
+            "2. How many leads (real inquiries) came in last month?",
+            "3. Of the people you quoted or pitched, what share bought?",
+            "4. What does the average sale come to?",
+            "5. How many hours a week do you personally work in the",
+            "   business, and what eats most of them?",
+            "Then:",
+            "- Do the arithmetic out loud: leads x close rate x average",
+            "  sale, next to stated revenue. If they disagree, ask why.",
+            "- Name the constraint in ONE sentence, citing my numbers.",
+            "  Pick one: not enough leads / not closing enough / price too",
+            "  low / cannot deliver more / the owner is the bottleneck.",
+            "- Write the file: my numbers, the verdict, three next moves",
+            "  aimed at the constraint, and at least one anti-priority",
+            "  (a thing we deliberately will not do until the constraint",
+            "  moves).",
+            "- Finish by reading me the verdict sentence and the first",
+            "  next move.",
+            "If any of my numbers were guesses, mark them [ROUGH] and add",
+            "a next move: get the real number. A wrong constraint is worse",
+            "than no verdict."
+          ]
+        },
+        {
+          "path": "prompts/stage-assessor.md",
+          "purpose": "THE PLACEMENT INTERVIEW: five questions, three evidence axes, and a rule for what to do when they disagree. Writes roadmap/stage.md and never invents stage content.",
+          "contents": [
+            "Place my business on the scaling roadmap.",
+            "",
+            "Read first: roadmap/stage.md, playbooks/scaling-roadmap.md,",
+            "brain/STATUS.md, and the last three session logs. If",
+            "scaling-roadmap.pdf sits in this kit folder, read that too.",
+            "",
+            "Ask me these one at a time, and wait for each answer. Never",
+            "guess one of them:",
+            "1. How many people work in this business right now, counting",
+            "   you, part-timers and contractors?",
+            "2. What job do you actually do most days? The honest one:",
+            "   doing the work, training people, managing people, or",
+            "   managing managers.",
+            "3. What did the business bring in last month, total?",
+            "4. Have you taken the free Scaling Roadmap quiz at",
+            "   acquisition.com? If yes, what stage did it give you?",
+            "5. In one sentence, what feels most broken right now?",
+            "",
+            "Then place me:",
+            "- Headcount and role first. That is the primary axis, because",
+            "  the guide brackets by role, not by revenue.",
+            "- The revenue band second.",
+            "- The quiz answer, if it exists, as a third vote.",
+            "- If the axes disagree, say so plainly, name which said what,",
+            "  and take the LOWER stage. Give me one sentence of why.",
+            "- Write the result into roadmap/stage.md with today's date and",
+            "  the confidence.",
+            "- If my stage is one the guide details, fill the next moves,",
+            "  the anti-priorities and the function table from it. If it is",
+            "  not, write \"name only, no guide content\" and leave those",
+            "  sections empty. Never invent stage content.",
+            "",
+            "Then say this out loud, filled in:",
+            "> You are at stage [N], [NAME]. The constraint at this stage is",
+            "> [CONSTRAINT]. You graduate by [GRADUATE BY]. Until that",
+            "> moves, these are off the table: [ANTI-PRIORITIES].",
+            "",
+            "Rules:",
+            "- Never move me up a stage on one good month.",
+            "- Never place me on revenue alone when headcount disagrees.",
+            "- A stage I have not earned hands me the wrong constraint, and",
+            "  the wrong constraint costs a quarter."
+          ]
+        },
+        {
+          "path": "prompts/action-picker.md",
+          "purpose": "The morning prompt: one needle-moving action per day, with the why in your numbers.",
+          "contents": [
+            "It is morning. Pick my one needle-mover for today.",
+            "Read first: roadmap/stage.md (if it exists),",
+            "roadmap/constraint.md, knowledge/playbook.md,",
+            "actions/action-hub.md, one-thing/decision-log.md (if it",
+            "exists), and yesterday's session log.",
+            "Then:",
+            "1. Propose ONE action for today that attacks the current",
+            "   constraint. One sentence for the action. Two sentences for",
+            "   the why, citing my numbers or a playbook belief.",
+            "2. Name what it should change and by when we would see it.",
+            "   A number, not a feeling.",
+            "3. Check it against the anti-priorities in roadmap/stage.md",
+            "   and roadmap/constraint.md. If the action matches one,",
+            "   REFUSE it, name the anti-priority it hit, and propose a",
+            "   different action. A stage anti-priority is not advice, it",
+            "   is a wall.",
+            "4. If yesterday's action is unfinished, the default is finish",
+            "   it. Argue against the default only with evidence.",
+            "5. Write it into the Right Now section of actions/action-hub.md",
+            "   and move anything stale down to the Action Board with a note.",
+            "Rules: one action, not three. Small and finished beats big and",
+            "open. If roadmap/constraint.md is over a month old, today's",
+            "action is to rerun prompts/constraint-finder.md. If",
+            "roadmap/stage.md is over 45 days old, say so in one line and",
+            "treat its stage as stale, not wrong.",
+            "If one-thing/decision-log.md exists, the action must serve",
+            "the One Thing on its latest line. Lock date passed and",
+            "having doubts? Run one-thing/review-30.md first. Never",
+            "switch mid-lock."
+          ]
+        },
+        {
+          "path": "actions/action-hub.md",
+          "purpose": "The daily command file: Right Now holds exactly one item, always.",
+          "contents": [
+            "# Action Hub - The Daily Command File",
+            "",
+            "One file, three sections. The morning prompt writes Right Now;",
+            "you move things down as they finish. If Right Now ever holds",
+            "more than one item, something went wrong: pick one, demote the",
+            "rest.",
+            "",
+            "## Right Now",
+            "- [TODAY'S ONE ACTION] (why: [ONE LINE, WITH A NUMBER IN IT])",
+            "",
+            "## Action Board (queued, in order)",
+            "- [NEXT UP]",
+            "- [AFTER THAT]",
+            "",
+            "## Done This Week",
+            "- [YYYY-MM-DD] [WHAT GOT DONE] (what it changed, if known yet)"
+          ]
+        }
+      ],
+      "done_when": [
+        "knowledge/library.md holds at least 3 real sources, authors named.",
+        "Every row on knowledge/hormozi-shelf.md is marked bought, downloaded, or skipped for now. No blank rows.",
+        "knowledge/playbook.md holds one belief per section, each citing a library row or a real result.",
+        "You ran prompts/ingest-knowledge.md on one real source, in your own words.",
+        "playbooks/offers.md is filled for your real offer, ratings and needle math included.",
+        "playbooks/money-models.md maps what you sell today, honest zeros included.",
+        "playbooks/leads.md shows last month's real channels and counts.",
+        "roadmap/constraint.md is dated, with three next moves and at least one anti-priority.",
+        "prompts/constraint-finder.md reads correctly for your trade (reworded is fine, structure intact).",
+        "prompts/action-picker.md points at your real file paths.",
+        "actions/action-hub.md exists and Right Now holds exactly one item.",
+        "Your AI interviewed you; the numbers in roadmap/constraint.md are yours, not guesses.",
+        "Your AI can state your current constraint out loud and cite the numbers you gave it.",
+        "You ran the action picker on a real morning and did the action it picked.",
+        "roadmap/stage.md names one stage, with the date it was assessed and the headcount and role that placed you there. Not revenue alone.",
+        "You ran prompts/stage-assessor.md for real, and it either agreed across all three evidence axes or named the disagreement and took the lower stage.",
+        "Every section of roadmap/stage.md your guide does not detail says \"name only, no guide content\". Nothing there was invented.",
+        "roadmap/constraint.md names the stage it inherited, and either accepts that stage constraint or overrides it citing one specific number.",
+        "playbooks/offers.md, playbooks/leads.md and playbooks/money-models.md each carry at least one filled score, ratio or verdict. Model text alone does not count.",
+        "scaling-roadmap.pdf opens from this kit folder, and playbooks/scaling-roadmap.md has been read once end to end."
+      ]
+    },
+    {
+      "key": "one",
+      "title": "The One Thing: pick the domino and lock it (after Profit Engine, about 30 minutes)",
+      "files": [
+        {
+          "path": "one-thing/problems.md",
+          "purpose": "The problem list: every recurring problem in your words, with how often it bites and how bad. Your AI never invents a row here.",
+          "contents": [
+            "# Problems - the raw list",
+            "",
+            "Updated: [DATE]",
+            "",
+            "Rules: your words, real problems only. Your AI may ask",
+            "questions, but it never writes a problem you did not say.",
+            "",
+            "Scoring. How often: daily / weekly / monthly.",
+            "How bad, 1 to 5: 1 = annoying. 3 = costs real time.",
+            "5 = costs jobs or money every time it happens.",
+            "",
+            "| Problem (one sentence) | How often | How bad (1-5) |",
+            "|---|---|---|",
+            "| [EXAMPLE: techs forget to ask for the review] | daily | 4 |",
+            "| [YOUR PROBLEM] | [HOW OFTEN] | [1-5] |",
+            "",
+            "## Filter before you pick",
+            "If roadmap/stage.md exists, mark every row that matches one of",
+            "this stage's next moves. Those are the candidates. A problem",
+            "that matches a stage ANTI-priority is struck out here, not",
+            "argued about later. Revenue picks the list. You pick the one."
+          ]
+        },
+        {
+          "path": "one-thing/decision.md",
+          "purpose": "The decision worksheet: rank the problems, score the fixes, answer the 12-month question, find the domino, star exactly ONE.",
+          "contents": [
+            "# The One Thing - decision worksheet",
+            "",
+            "Date: [DATE]",
+            "",
+            "## 1. Rank the problems",
+            "Top 3 from one-thing/problems.md, worst first",
+            "(how often times how bad):",
+            "1. [PROBLEM]",
+            "2. [PROBLEM]",
+            "3. [PROBLEM]",
+            "",
+            "## 2. Score the fixes",
+            "The simplest fix you can name for each problem.",
+            "Effort 1 to 5: 1 = an afternoon. 5 = months.",
+            "Impact 1 to 5: 1 = barely moves revenue. 5 = changes the year.",
+            "Candidates must come from roadmap/constraint.md's next moves.",
+            "Revenue picks the list. This worksheet picks one.",
+            "",
+            "| Fix | Effort (1-5) | Impact (1-5) |",
+            "|---|---|---|",
+            "| [FIX] | [1-5] | [1-5] |",
+            "",
+            "## 3. The 12-month question",
+            "What one thing, if it were true 12 months from now,",
+            "would change everything for this business?",
+            "[YOUR ANSWER]",
+            "",
+            "## 4. Find the domino",
+            "Which fix, done first, makes the other problems",
+            "smaller or gone?",
+            "[YOUR ANSWER]",
+            "",
+            "## 5. Star ONE",
+            "THE ONE THING: [THE FIX YOU CHOSE]",
+            "Why this one: [TWO SENTENCES, CITING YOUR NUMBERS]"
+          ]
+        },
+        {
+          "path": "one-thing/decision-log.md",
+          "purpose": "The commitment record: every One Thing you ever picked, dated, with its 14-day lock. Append only, never rewrite.",
+          "contents": [
+            "# Decision log - append only",
+            "",
+            "Rule: a new line gets here only through the worksheet or",
+            "the 30-day review. No switching before the lock date.",
+            "",
+            "| Date | The One Thing | The domino (why) | Locked until (date + 14) | Status |",
+            "|---|---|---|---|---|",
+            "| [DATE] | [EXAMPLE: answer every missed call within 10 minutes] | [missed calls feed every other problem] | [DATE + 14] | OPEN |"
+          ]
+        },
+        {
+          "path": "one-thing/said-no-to.md",
+          "purpose": "The discipline ledger: every good idea you turned down to protect the One Thing. This list is proof you are focused, not slow.",
+          "contents": [
+            "# Said no to",
+            "",
+            "Every entry here is focus, not failure.",
+            "",
+            "- [DATE] Said no to: [WHAT] | Because: [IT DOES NOT SERVE THE ONE THING]"
+          ]
+        },
+        {
+          "path": "one-thing/review-30.md",
+          "purpose": "The 30-day review: did the domino move? Continue, or revise with a written reason. The only door to a new One Thing.",
+          "contents": [
+            "# 30-day review",
+            "",
+            "Date: [DATE]   Reviewing: [THE ONE THING]",
+            "",
+            "1. Still the domino? [YES OR NO, ONE SENTENCE]",
+            "2. What moved? A number, not a feeling:",
+            "   [NUMBER THEN] vs [NUMBER NOW]",
+            "3. What blocked you: [BLOCKERS OR 'nothing']",
+            "4. Verdict: CONTINUE or REVISE.",
+            "   REVISE means a new decision-log line with the reason",
+            "   \"30-day review\". Never a quiet switch."
+          ]
+        },
+        {
+          "path": "prompts/render-one-thing.md",
+          "purpose": "The renderer: reads the one-thing files, writes one-thing/board.html. Rerun any time.",
+          "contents": [
+            "# Render the One Thing board",
+            "",
+            "Read: one-thing/problems.md, one-thing/decision.md,",
+            "one-thing/decision-log.md, one-thing/said-no-to.md,",
+            "roadmap/constraint.md, brain/STATUS.md.",
+            "",
+            "Write one-thing/board.html: ONE self-contained file. Dark",
+            "background, large type, no internet requests, opens from disk.",
+            "",
+            "Layout, top to bottom:",
+            "1. THE ONE THING: the starred fix, biggest thing on the",
+            "   screen, the domino reason beside it.",
+            "2. THE LOCK: days remaining until the lock date, computed",
+            "   from the decision-log date when the page opens. Green",
+            "   while locked. Amber inside 3 days. Red past due, stamped",
+            "   \"run the 30-day review\".",
+            "3. THE MATRIX: the fixes as cards on a 2x2, effort across,",
+            "   impact up, the starred one marked. Cards come from",
+            "   one-thing/decision.md only.",
+            "4. SAID NO TO: the count, large, plus the last three entries.",
+            "5. THE PROBLEMS: the ranked top 3, small, at the bottom.",
+            "",
+            "Rules:",
+            "- Every panel names its source file and that file's date.",
+            "- A missing source renders as a gray panel stamped STALE,",
+            "  never blank.",
+            "- No fix, score, or date appears that is not in a file.",
+            "- If decision.md has no starred item, the page renders one",
+            "  line: \"No decision yet. Open the worksheet.\" Nothing else."
+          ]
+        }
+      ],
+      "done_when": [
+        "one-thing/problems.md holds at least 3 real problems in your words, each scored.",
+        "one-thing/decision.md has exactly ONE starred fix, with the domino reason written.",
+        "The starred fix came from roadmap/constraint.md's next moves. Revenue picked the list; you picked one.",
+        "one-thing/decision-log.md has a dated line with a lock date 14 days out.",
+        "brain/STATUS.md's NOW line is the One Thing, nothing else.",
+        "one-thing/board.html exists, opens from disk, and the lock countdown matches the log date."
+      ]
+    },
+    {
+      "key": "see",
+      "title": "See: the brain rendered as one screen (any time after Run, about 20 minutes)",
+      "files": [
+        {
+          "path": "prompts/render-dashboard.md",
+          "purpose": "The renderer: reads the brain, writes dashboard/dashboard.html. Rerun any time.",
+          "contents": [
+            "# Render the dashboard",
+            "",
+            "Read: brain/STATUS.md, brain/daily-brief.md, roadmap/stage.md,",
+            "roadmap/constraint.md,",
+            "actions/action-hub.md, knowledge/playbook.md, knowledge/library.md.",
+            "",
+            "Write dashboard/dashboard.html: ONE self-contained file. Dark",
+            "background, large type, no internet requests, opens from disk.",
+            "",
+            "Layout, top to bottom:",
+            "1. RIGHT NOW: the one action from the hub, biggest thing on the",
+            "   screen, with its why beside it.",
+            "1b. THE ONE THING: if one-thing/decision-log.md exists, its",
+            "    latest line with days left on the lock. If the file does",
+            "    not exist yet, skip this tile entirely (that phase may",
+            "    not be built).",
+            "1c. YOUR STAGE: if roadmap/stage.md exists, the stage number",
+            "    and name, the constraint that stage expects, and the",
+            "    assessment date. Over 45 days old renders STALE. If the",
+            "    file does not exist, skip this tile entirely.",
+            "2. THE CONSTRAINT: the verdict sentence, its date, and the",
+            "   anti-priorities in smaller gray text.",
+            "3. THE NUMBERS: revenue, leads, close rate, average sale as four",
+            "   large tiles. Show an up or down arrow ONLY when the file holds",
+            "   two dated values to compare. Never guess a direction.",
+            "4. THE BRIEF: today's morning brief, or its stale warning.",
+            "5. THE QUEUE: the action board, small, at the bottom.",
+            "",
+            "Rules:",
+            "- Every tile shows its source file name and that file's date.",
+            "- A source missing or older than 48 hours renders as a gray tile",
+            "  stamped STALE. Never blank, never yesterday's number dressed as",
+            "  today's.",
+            "- No number appears on this screen that does not exist in a file.",
+            "- Plain HTML, CSS and a little vanilla JavaScript, all in this",
+            "  one file. No framework, no build step, no npm at this stage.",
+            "  React comes later and only for a screen one file stopped",
+            "  holding. dashboard/README.md says when and how.",
+            "- States render only from the fixed words the files use",
+            "  (NOW / NEXT / BLOCKED, the five constraint verdicts). Anything",
+            "  else renders as BROKEN in red so I go fix the file."
+          ]
+        },
+        {
+          "path": "dashboard/README.md",
+          "purpose": "What lives in this folder, how to rebuild it, and what to build it with. The upgrade ladder and the React decision, written down.",
+          "contents": [
+            "# The Dashboard",
+            "",
+            "dashboard.html is a RENDERING of the brain, never a second home",
+            "for the truth. Edit the source files, then rerun the render",
+            "prompt. Editing the HTML by hand is painting on a window.",
+            "",
+            "Rebuild: run prompts/render-dashboard.md in a session, or add it",
+            "to the night job so a fresh screen waits every morning:",
+            "claude -p \"$(cat prompts/render-dashboard.md)\"",
+            "",
+            "The upgrade ladder:",
+            "- Rung 1 (now): rerun the prompt by hand when you want it fresh.",
+            "- Rung 2: the night job reruns it; you just open the file.",
+            "- Rung 3: a small local web server reads the same files live.",
+            "Climb a rung only when you notice you stopped opening the file.",
+            "",
+            "What to build it with:",
+            "- Now: one HTML file the render prompt writes. No build step,",
+            "  no framework, nothing to install. It opens from disk on any",
+            "  machine. Most people never need more than this.",
+            "- When one file stops holding it (several screens, live data,",
+            "  tables people click), move to React. That is what we run and",
+            "  what we recommend once you are actually there.",
+            "- Cross by islands, never by rewrite. The page keeps the HTML",
+            "  that already works and React mounts into one div on it,",
+            "  behind a switch you can flip back in one line.",
+            "- Keep a file listing every surface and its status: legacy, in",
+            "  flight, done. Without it a half finished migration becomes",
+            "  two dashboards, and two dashboards disagree.",
+            "- Either way the truth rule holds: the screen renders files. A",
+            "  component holding a number that is not in a file is a second",
+            "  source of truth, and the screen can now lie.",
+            "",
+            "Rules that keep the screen honest:",
+            "- One tile, one source file, named on the tile with its date.",
+            "- Stale renders as STALE. Hidden staleness is lying.",
+            "- Arrows come from comparing two dated values. Directions are",
+            "  computed, never assumed."
+          ]
+        }
+      ],
+      "done_when": [
+        "dashboard/dashboard.html exists, opens in your browser from disk, and shows your real numbers.",
+        "Every tile names its source file and that file's date.",
+        "The RIGHT NOW tile matches actions/action-hub.md exactly.",
+        "You changed a source file, reran the render prompt, and watched the screen change.",
+        "You broke a source on purpose (renamed it) and the tile rendered STALE instead of blank.",
+        "The dashboard renders a STAGE tile from roadmap/stage.md, stamped STALE when that file is over 45 days old, or says plainly that the file does not exist yet.",
+        "You can say what the screen is built with today and the one condition that would move it to React islands, and dashboard/README.md agrees with you."
+      ]
+    },
+    {
+      "key": "wire",
+      "title": "Wire: prove every connection is live (an evening to set up, then weekly)",
+      "files": [
+        {
+          "path": "prompts/graph-audit.md",
+          "purpose": "Weekly link hygiene: find orphan memories, link or delete them.",
+          "contents": [
+            "# Graph audit - run weekly",
+            "",
+            "Audit the brain's link graph.",
+            "1. List every file in memory/ with zero [[links]] in or out.",
+            "2. For each orphan, propose one of: the existing memory it",
+            "   should link to (add the [[link]] in both files), or",
+            "   deletion, with the reason.",
+            "3. List every [[link]] that points at a memory that does not",
+            "   exist: either write that missing memory now or remove the",
+            "   link.",
+            "Show me the proposed changes as a list first. Apply only what",
+            "I approve."
+          ]
+        },
+        {
+          "path": "prompts/third-brain.md",
+          "purpose": "The inference pass: finds the communities, hubs, hidden links, and contradictions the hand-written graph missed.",
+          "contents": [
+            "# Third brain - run monthly, or when the vault passes 100 notes",
+            "",
+            "Read every file in memory/, brain/, and knowledge/. The graph",
+            "only shows links somebody wrote. Find the connections nobody",
+            "wrote. Propose:",
+            "1. COMMUNITIES: cluster the notes by what they are actually",
+            "   about, named in plain words. A cluster you cannot name is",
+            "   two topics pretending to be one.",
+            "2. HUBS: the five notes the most other notes depend on. When",
+            "   anything big changes, these get reviewed first.",
+            "3. INFERRED LINKS: pairs of notes about the same client,",
+            "   tool, or decision that never [[link]] each other. Quote",
+            "   the line in each note that proves the connection.",
+            "4. CONTRADICTIONS: two notes that cannot both be true. Name",
+            "   the pair; I decide which one is right.",
+            "For every proposal I approve: add the [[links]] to the memory",
+            "files themselves, then write dashboard/third-brain.html, a",
+            "one-page dark report of the clusters, hubs, and today's date.",
+            "A dedicated tool such as Graphify can run this same pass on a",
+            "schedule later; this prompt is the day-one version.",
+            "The third brain proposes. Only I approve. Never add a link,",
+            "merge a note, or resolve a contradiction on your own."
+          ]
+        },
+        {
+          "path": "prompts/proof-page.md",
+          "purpose": "Generates a module's proof page: its reads, its writes back to the brain, and its red state.",
+          "contents": [
+            "# Proof page generator",
+            "",
+            "Generate a proof page for module [NAME].",
+            "Write dashboard/proof-[NAME].html, one self-contained file,",
+            "dark, no internet requests.",
+            "1. READS: list every source file this module renders. For",
+            "   each, quote one real value read from it right now, plus",
+            "   the file's modified date.",
+            "2. WRITES: show the last 3 lines this module added to the",
+            "   brain (memory rows, log lines, hub updates), each with its",
+            "   timestamp. If there are none, print in red: READ-ONLY:",
+            "   this module does not feed the brain.",
+            "3. STATUS: green only if every read is younger than 48 hours",
+            "   AND a write exists from the last 7 days. Otherwise red,",
+            "   naming which side went quiet.",
+            "4. At the bottom, the disconnect test log: the date it was",
+            "   last run, what was renamed, what went red.",
+            "Never fabricate a value, a timestamp, or a pass."
+          ]
+        },
+        {
+          "path": "prompts/system-map.md",
+          "purpose": "Builds dashboard/system-map.html: every node, every derived edge, freshness colors, the DISCONNECTED panel.",
+          "contents": [
+            "# System map builder - rerun weekly",
+            "",
+            "Build the system map. Write dashboard/system-map.html: one",
+            "self-contained file, dark, no internet requests.",
+            "1. NODES: scan brain/, memory/, docs/session-logs/, prompts/,",
+            "   knowledge/, playbooks/, roadmap/, actions/, dashboard/.",
+            "   Every file is a node, grouped in columns by folder.",
+            "2. EDGES, derived only, never invented:",
+            "   - a prompt that says \"Read: X\" gets an edge X to that",
+            "     prompt.",
+            "   - a prompt that writes file Y gets an edge to Y.",
+            "   - scheduled jobs connect to the prompts they run.",
+            "3. COLOR each edge by its target's modified date: green under",
+            "   48 hours, amber under 7 days, red beyond.",
+            "4. DISCONNECTED panel: every node with no edges, every edge",
+            "   red for more than 7 days, and any [[link]] pointing at a",
+            "   file that does not exist.",
+            "5. Keep it readable without zooming: columns, straight lines,",
+            "   a legend, and the generated date in large type.",
+            "The map is a rendering. When it shows a problem, fix files",
+            "and prompts, then rerun me. Never edit the map to look",
+            "healthier."
+          ]
+        },
+        {
+          "path": "ops/notifications.md",
+          "purpose": "The notification contract: Sentry as the smoke alarm, Slack as the voice, two lanes, the kill switch.",
+          "contents": [
+            "# Notifications - the contract",
+            "",
+            "Two channels, two jobs:",
+            "- Sentry is the smoke alarm. Scheduled scripts report crashes",
+            "  to it. You never browse it; it interrupts you.",
+            "- Slack is the voice. The brain posts the morning brief and",
+            "  the day's picked move to a channel on your phone.",
+            "",
+            "Setup:",
+            "1. Sentry: create a free project, put SENTRY_DSN=... in .env.",
+            "   Every scheduled script starts with:",
+            "   const Sentry = require('@sentry/node');",
+            "   if (process.env.SENTRY_DSN) {",
+            "     Sentry.init({ dsn: process.env.SENTRY_DSN });",
+            "   }",
+            "   Deleting the SENTRY_DSN line is the kill switch: reporting",
+            "   stops, nothing else breaks.",
+            "2. Slack: create an incoming webhook for one channel, put",
+            "   SLACK_WEBHOOK_URL=... in .env. The night job's last line:",
+            "   curl -s -X POST -H 'Content-type: application/json'",
+            "     --data '{\"text\":\"Brief ready. Constraint: [X].",
+            "     Move of the day: [Y].\"}' \"$SLACK_WEBHOOK_URL\"",
+            "",
+            "Rules:",
+            "- Two lanes only. Digest: informational, batched, at most",
+            "  twice a day. Act-now: rare by definition; if it fires",
+            "  weekly, it is mislabeled.",
+            "- A notification that does not change what you do next gets",
+            "  cut. Alert fatigue kills the channel by week two.",
+            "- Alert on missing success, not only on errors: when the time",
+            "  since the last SUCCESSFUL run passes twice the schedule",
+            "  interval, something died silently.",
+            "- Webhook URLs and DSNs live in .env only. Never in scripts,",
+            "  never in git."
+          ]
+        }
+      ],
+      "done_when": [
+        "Obsidian opens your project folder as a vault and the graph view shows linked memories, not a field of unconnected dots.",
+        "You ran prompts/graph-audit.md once; every orphan got a link or a deletion.",
+        "You ran prompts/third-brain.md once and it surfaced at least one connection you never hand-linked; you approved or rejected every proposal and the approved links now show in the graph view.",
+        "Every dashboard module has a proof page showing real reads with dates and its last writes back to the brain.",
+        "You ran the disconnect test on one module: renamed a source, watched the proof page go red, put it back.",
+        "dashboard/system-map.html exists and the DISCONNECTED panel is empty or every entry on it has a written verdict.",
+        "A Slack message from your own system arrived on your phone.",
+        "You deleted the SENTRY_DSN line, saw reporting stop, and put it back."
+      ]
+    },
+    {
+      "key": "sharpen",
+      "title": "Sharpen: the brain stops rotting (after a few hundred notes)",
+      "files": [
+        {
+          "path": "brain/golden-set.md",
+          "purpose": "The recall scorecard: 30 real questions, the note each one should return, and a dated score per search engine. The baseline every later change is judged against.",
+          "contents": [
+            "# Golden set - can my brain still find things?",
+            "",
+            "30 questions I have actually asked. Each names the ONE note",
+            "that should come back. A hit means that note is in the top 5.",
+            "",
+            "## Score history (newest first)",
+            "",
+            "| Date | Engine | Score | What changed since last run |",
+            "|---|---|---|---|",
+            "| [YYYY-MM-DD] | [engine name] | [n]/30 | baseline, nothing changed yet |",
+            "",
+            "**Read this before reacting to a bad score:** score each engine",
+            "SEPARATELY. A single total hides a broken engine that the others",
+            "are covering for. And rebuild your search index before you blame",
+            "your notes. A stale index answers every question out of the half",
+            "of the vault it knows about, and it never says so.",
+            "",
+            "## The questions",
+            "",
+            "| # | Question | Expected note | Result |",
+            "|---|---|---|---|",
+            "| 1 | [a real question I have asked] | [filename] | |",
+            "| 2 | [...] | [filename] | |",
+            "",
+            "## Misses, sorted",
+            "",
+            "Every miss goes in exactly one bucket. The buckets need",
+            "different fixes and mixing them wastes weeks.",
+            "",
+            "- **Index problem:** the note exists and was not indexed.",
+            "- **Ranking problem:** the note was indexed and lost to worse notes.",
+            "- **No note exists:** a writing gap. Search can never fix this one."
+          ]
+        },
+        {
+          "path": "prompts/measure-recall.md",
+          "purpose": "Build and run the golden set. The first thing to do in this phase, and the only one that must happen before the others.",
+          "contents": [
+            "# Measure recall - run before changing anything about search",
+            "",
+            "Help me measure whether my brain can still find things.",
+            "1. Read my session logs and memory files. Propose 30 questions",
+            "   I have actually asked or would plausibly ask, spread across",
+            "   clients, tools, decisions and past mistakes. Not trivia.",
+            "2. For each one, name the ONE note that should come back.",
+            "   If no note answers it, mark it NO NOTE EXISTS and keep it.",
+            "3. Write brain/golden-set.md: the question, the expected note,",
+            "   and a blank score column.",
+            "4. Run every question through my search. Score a hit only if",
+            "   the expected note is in the top five. Run each search engine",
+            "   SEPARATELY and record a score per engine.",
+            "5. Write today's date and the scores at the top of the file.",
+            "   Report the misses grouped into: index problem, ranking",
+            "   problem, or no note exists.",
+            "",
+            "Do not change anything about how search works today. This run",
+            "is the baseline that every later change gets judged against.",
+            "",
+            "Rerun this whenever the corpus grows a lot, and always after",
+            "touching the search itself. A change that does not move this",
+            "number did not do anything."
+          ]
+        },
+        {
+          "path": "prompts/entity-edges.md",
+          "purpose": "Build the link graph by pattern matching on your own closed vocabulary. No AI calls, so it is free, fast, and cannot invent a connection.",
+          "contents": [
+            "# Entity edges - the graph nobody has to type",
+            "",
+            "Build the link graph for my brain without me typing links.",
+            "1. Assemble my closed vocabulary from what already exists:",
+            "   client folder names, project names, tool and integration",
+            "   names, module names, file paths. This is the dictionary.",
+            "   Do not invent entries for it.",
+            "2. Scan every note for exact matches. For each hit write one",
+            "   edge: source note, entity, edge type (mentions, depends-on,",
+            "   supersedes, blocks), and the line it was found on.",
+            "3. Write them to brain/edges.ndjson, one JSON object per line,",
+            "   rebuilt from scratch each run so it never holds stale edges.",
+            "4. Report: total edges, the top 10 most connected entities, and",
+            "   any note with ZERO edges. A note connected to nothing is",
+            "   either mis-worded or does not belong.",
+            "",
+            "Use pattern matching only. No AI calls in this job, ever. If",
+            "you cannot match it literally, it is not an edge.",
+            "",
+            "Run it after writes, or nightly. It is cheap enough that there",
+            "is no reason to run it less often than that."
+          ]
+        },
+        {
+          "path": "prompts/answer-mode.md",
+          "purpose": "Return a short cited answer plus what it does not know, instead of dropping five whole notes into the conversation. Opt in until you have measured what it loses.",
+          "contents": [
+            "# Answer mode - an answer, not a pile of notes",
+            "",
+            "Question: [the question]",
+            "1. Search the brain and take the top 5 notes.",
+            "2. Answer in 4 to 6 lines, in plain words, using ONLY what is",
+            "   in those notes. No outside knowledge, no filling gaps.",
+            "3. List the note filenames you used.",
+            "4. Add one line: WHAT I DO NOT KNOW. Name what the question",
+            "   asked for that the notes did not cover. If they covered",
+            "   everything, say so plainly. Never leave this line out.",
+            "5. If the notes disagree with each other, say that instead of",
+            "   picking a side or averaging them into mush.",
+            "",
+            "Use the cheapest model available for this job. Summarizing text",
+            "that was just handed over is the easiest thing a model does.",
+            "",
+            "## Before you make this the default",
+            "",
+            "Run 10 questions both ways: answer mode, and reading the notes.",
+            "Count how often the short answer dropped something that",
+            "mattered. Write that number in brain/golden-set.md.",
+            "",
+            "Ours loses about one answer in five, which is why it stays opt",
+            "in. Fast reads get answer mode. Questions where being wrong",
+            "costs a day still get the notes. Shipping a compression layer",
+            "without measuring what it drops just adds a confident liar."
+          ]
+        },
+        {
+          "path": "prompts/contradictions.md",
+          "purpose": "The nightly rot check: sampled note pairs judged for disagreement, sorted into SUPERSEDED and CONTRADICTION, reported into the brief and never auto-resolved.",
+          "contents": [
+            "# Contradictions - find where my brain argues with itself",
+            "",
+            "1. Take pairs of notes that share an entity and were written",
+            "   at least 30 days apart. Sample, do not compare everything.",
+            "   The edges from prompts/entity-edges.md give you the pairs.",
+            "2. For each pair ask: do these disagree about a fact?",
+            "   Sort every hit into exactly one bucket:",
+            "   - SUPERSEDED: both were true, the newer one replaced it.",
+            "     This is the common case. Say what changed and when.",
+            "   - CONTRADICTION: they cannot both have been true. Rare.",
+            "     Say precisely what conflicts.",
+            "   - AGREES: drop it silently.",
+            "3. Write the hits into the daily brief under two headings,",
+            "   SUPERSEDED first. Name both files and both dates.",
+            "4. Change NOTHING. Do not edit, merge or delete a note. You",
+            "   are reporting a disagreement, not settling it.",
+            "",
+            "Use the cheapest model. Keep this job off until I have read",
+            "the first 20 flags by hand and told you they are worth having.",
+            "",
+            "## Why two buckets and not one",
+            "",
+            "Almost everything this finds is a supersession, not a conflict.",
+            "Call them all conflicts and the useful hits are so rare against",
+            "so many pairs that judging them becomes a week of work nobody",
+            "does, and the feature stays switched off forever. Split them",
+            "and the same pass produces a handful you read with coffee."
+          ]
+        }
+      ],
+      "done_when": [
+        "brain/golden-set.md exists with 30 real questions, each naming the one note that should answer it, and a dated baseline score at the top.",
+        "You scored each search engine SEPARATELY, not just an overall number, and you can name which one is weakest.",
+        "You rebuilt your search index and re-ran the set. If the score jumped, your first run was measuring a stale index rather than your notes.",
+        "Every miss is sorted into index problem, ranking problem, or no note exists. The last bucket is a writing gap and you accepted it as one.",
+        "brain/edges.ndjson exists, was built by pattern matching with zero AI calls, and you can name your three most connected things.",
+        "Every note with zero edges got a verdict: reworded, linked, or accepted with a written reason.",
+        "You ran answer mode on 10 questions both ways and wrote down how often the short answer dropped something that mattered. That number is in the file.",
+        "Answer mode is opt in rather than the default, unless your own measured loss rate says otherwise.",
+        "The contradiction pass ran once and you hand-read the first 20 flags BEFORE wiring it into the nightly brief.",
+        "SUPERSEDED and CONTRADICTION are separate headings, and nothing in that pass edits, merges or deletes a note.",
+        "Your two longest append-only files now open with a short compiled section saying what is true today, with the full history still underneath."
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+"use strict";
+var errs=0; addEventListener('error',function(){errs++});
+var doc=document, root=doc.documentElement;
+
+/* rail */
+var tick=false;
+function rail(){var max=Math.max(1,doc.body.scrollHeight-window.innerHeight);
+  root.style.setProperty('--scan',Math.min(1,Math.max(0,window.scrollY/max)).toFixed(4));tick=false;}
+addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(rail);}},{passive:true});
+addEventListener('resize',rail,{passive:true});rail();
+
+/* stepper nav: scroll to section + scroll-spy */
+var steps=[].slice.call(doc.querySelectorAll('.step'));
+steps.forEach(function(s){s.addEventListener('click',function(){
+  var el=doc.getElementById(s.getAttribute('data-nav-target'));
+  if(el){el.scrollIntoView({behavior:'auto',block:'start'});
+    steps.forEach(function(x){x.classList.toggle('on',x===s);});
+    if(history.replaceState)history.replaceState(null,'','#'+el.id);}
+});});
+var spy=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(!e.isIntersecting)return;
+    steps.forEach(function(x){x.classList.toggle('on',x.getAttribute('data-nav-target')===e.target.id);});});
+},{rootMargin:'-20% 0px -70% 0px'});
+[].slice.call(doc.querySelectorAll('section.ph')).forEach(function(s){spy.observe(s);});
+
+/* manifest -> rendered file blocks + gates */
+var manifestOK=false, totalChecks=0;
+try{
+  var man=JSON.parse(doc.getElementById('hive-manifest').textContent);
+  manifestOK=Array.isArray(man.phases)&&man.phases.length>=4;
+  var totalFiles=0;man.phases.forEach(function(ph){totalFiles+=ph.files.length;});
+  var cumFiles=0;
+  man.phases.forEach(function(ph){
+    cumFiles+=ph.files.length;
+    var host=doc.querySelector('[data-files="'+ph.key+'"]');
+    if(host){
+      ph.files.forEach(function(f){
+        var wrap=doc.createElement('div');wrap.className='cb';
+        var lab=doc.createElement('span');lab.className='cbl';
+        lab.innerHTML='<span class="fpath">'+f.path+'</span> · '+f.purpose;
+        var pre=doc.createElement('pre');pre.textContent=f.contents.join('\n');
+        var btn=doc.createElement('button');btn.className='cbt';btn.textContent='Copy';
+        wrap.appendChild(lab);wrap.appendChild(pre);wrap.appendChild(btn);
+        host.appendChild(wrap);
+      });
+      var cnt=doc.createElement('p');cnt.className='small';
+      cnt.textContent='On disk after this phase: '+cumFiles+' of '+totalFiles+' kit files.';
+      host.appendChild(cnt);
+    }
+    var gate=doc.querySelector('[data-gate="'+ph.key+'"]');
+    if(gate){
+      ph.done_when.forEach(function(g,i){
+        var id='gate-'+ph.key+'-'+i; totalChecks++;
+        var l=doc.createElement('label');
+        var c=doc.createElement('input');c.type='checkbox';c.id=id;
+        var t=doc.createElement('span');t.textContent=g;
+        l.appendChild(c);l.appendChild(t);gate.appendChild(l);
+      });
+    }
+  });
+}catch(e){manifestOK=false;}
+
+/* progress: localStorage persistence */
+var KEY='hive-template-progress';
+var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+var boxes=[].slice.call(doc.querySelectorAll('.gate input[type=checkbox]'));
+function paint(){
+  var n=0;boxes.forEach(function(b){if(b.checked)n++;b.parentElement.classList.toggle('done',b.checked);});
+  var p=doc.getElementById('prog');if(p)p.textContent=n;
+  var pm=doc.getElementById('progmax');if(pm)pm.textContent=boxes.length;
+}
+boxes.forEach(function(b){
+  if(saved[b.id])b.checked=true;
+  b.addEventListener('change',function(){
+    saved[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+    paint();
+  });
+});
+paint();
+
+/* copy buttons */
+function wireCopy(){
+  [].slice.call(doc.querySelectorAll('.cbt')).forEach(function(b){
+    if(b.dataset.wired)return;b.dataset.wired='1';
+    b.addEventListener('click',function(){
+      var pre=b.parentElement.querySelector('pre');var txt=pre?pre.textContent:'';
+      function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+      function fallback(){var ta=doc.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+        doc.body.appendChild(ta);ta.select();try{doc.execCommand('copy');done();}catch(e){}doc.body.removeChild(ta);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback);}
+      else{fallback();}
+    });
+  });
+}
+wireCopy();
+
+/* live self audit */
+addEventListener('load',function(){setTimeout(function(){
+  var css=doc.querySelector('style').textContent;
+  var m=css.match(/:root\{([\s\S]*?)\}/);
+  var names=m?(m[1].match(/--[a-z0-9-]+(?=\s*:)/g)||[]):[];
+  var u={},toks=0;for(var i=0;i<names.length;i++){if(!u[names[i]]){u[names[i]]=1;toks++;}}
+  doc.getElementById('rc-tok').textContent=toks;
+  var em=((doc.body.innerText||'').match(new RegExp(String.fromCharCode(8212),'g'))||[]).length;
+  doc.getElementById('rc-em').textContent=em;
+  doc.getElementById('rc-err').textContent=errs;
+  var rm=doc.getElementById('rc-man');
+  rm.textContent=manifestOK?('MANIFEST OK · '+totalChecks+' GATES'):'MANIFEST BROKEN';
+  rm.className=manifestOK?'pass':'fail';
+  var ok=(em===0&&errs===0&&toks>0&&manifestOK&&doc.compatMode==='CSS1Compat');
+  var v=doc.getElementById('rc-v');v.textContent=ok?'PASSED':'FAILED';v.className=ok?'pass':'fail';
+},300)});
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"5bac4a9a36804a9a9810d952a937f889","r":1}' crossorigin="anonymous"></script>
